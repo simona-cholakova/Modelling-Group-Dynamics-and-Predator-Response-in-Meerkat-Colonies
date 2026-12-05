@@ -16,7 +16,7 @@ public class M_Foraging : MState
     private float dig_cooldown;     // how much time to pass until it tries to dig again
     // todo - use some tricks so that it doesn't try to dig in the same spot
     // todo - with above may also need to change how exploration is implemented
-    public M_Foraging(float explore_f, float maxTurn, float repulse_f, float attract_f, float close_limit, float far_limit, float dig_cooldown)
+    public M_Foraging(float energyDecay,float explore_f, float maxTurn, float repulse_f, float attract_f, float close_limit, float far_limit, float dig_cooldown) : base(energyDecay)
     {
         this.explore_f = explore_f;
         this.maxTurn = maxTurn;

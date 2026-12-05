@@ -4,7 +4,7 @@ class M_Run : MState
 {
     private readonly float speed;
 
-    public M_Run(float speed)
+    public M_Run(float energyDecay, float speed) : base(energyDecay)
     {
         name = "Run";
         this.speed = speed;

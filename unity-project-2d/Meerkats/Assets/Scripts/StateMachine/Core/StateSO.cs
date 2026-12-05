@@ -22,6 +22,12 @@ public abstract class StateSO : ScriptableObject
 
     // transitions to other states
     [SerializeField] private Transition[] transitions;
+
+
+    [SerializeField]
+    [Tooltip("How much energy decays (is decreased) per second while in this state")]
+    protected float _energyDecay;
+
     public virtual StateSO checkTransitions(Entity entity)
     {
         for (int i = 0; i < transitions.Length; i++)

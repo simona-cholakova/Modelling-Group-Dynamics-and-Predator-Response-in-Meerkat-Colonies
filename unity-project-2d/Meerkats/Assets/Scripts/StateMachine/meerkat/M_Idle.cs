@@ -2,7 +2,7 @@ using UnityEngine;
 
 class M_Idle : MState
 {
-    public M_Idle()
+    public M_Idle(float energyDecay) : base(energyDecay)
     {
         name = "Idle";
     }

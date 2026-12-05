@@ -7,6 +7,6 @@ public class RunStateSO : StateSO
 
     private void OnEnable()
     {
-        _state = new M_Run(speed);
+        _state = new M_Run(_energyDecay, speed);
     }
 }
