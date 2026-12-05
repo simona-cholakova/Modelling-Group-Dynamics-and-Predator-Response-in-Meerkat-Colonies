@@ -9,6 +9,33 @@ public class Entity : MonoBehaviour
     // ! if there are possible race conditions on velocityVector, consider how to implement safe locking s.t everything is applied correctly
 
 
+    // energy variables
+    // todo - remove health variables below
+    private float _energy;
+
+    // todo - increase energy when consuming food by setting Energy, not _energy
+    public float Energy {
+        get {return _energy;}
+        // below set just checks if it's in range [0, max_energy]
+        // if out of bounds sets it to 0 or max_energy
+        set{_energy = value < 0 ? 0 : value > _maxEnergy ? _maxEnergy : value;}
+    }
+
+    // todo - think whether below is needed
+    // ? - could do without below and have energy be in range [0, 1]
+    // ? - still think it maybe better if energy can have wider range like [0, 100]
+    [SerializeField]
+    [Tooltip("Maximum Energy this entity can have. Cannot increase energy to be more than this!")]
+    protected float _maxEnergy = 100f;
+
+    [SerializeField]
+    [Tooltip("Energy decay per second")]
+    protected float _energyDecay;
+    public float EnergyDecay { get {return _energyDecay; } set{_energyDecay = value;}}
+
+    // end energy variables
+
+
     [SerializeField]
     protected float _health;
     public float Health { get {return _health; }}
@@ -142,12 +169,21 @@ public class Entity : MonoBehaviour
     // Vision methods
 
     protected virtual void Update() {
+        
+        // view recalculation
         if(Time.time - lastViewRecalc > viewRecalculation)
         {
             RecalculateView();
             lastViewRecalc = Time.time;
         }
+        
+        // energy decay
+        Energy -= EnergyDecay * Time.deltaTime;
+        
+        // state machine
         stateMachine.Update(this);
+        
+        // apply movement
         this.transform.position += (velocityVector * Time.deltaTime);
     }
 
