@@ -89,8 +89,8 @@ public class M_Foraging : MState
 
         if (m.tryMoveCall)
         {
-                m.MakeCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero));
-            // 0 vectors since this call is used just for transitioning to another state
+            m.MakeCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero, m.callerId));
         }
+        m.ConsiderJoiningChorus();
     }
 }

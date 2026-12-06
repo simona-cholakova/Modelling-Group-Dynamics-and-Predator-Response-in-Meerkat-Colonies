@@ -17,8 +17,10 @@ public class Meerkat : Entity
     [Tooltip("For how long (seconds) to memorize certain calls")]
     private float callMemory = 20;      // for how long (seconds) to memorize certain calls
     // todo - can make above a different length for every call
-
-
+    private int _lastChorusConsidered = -1;
+    public bool groupDeparture => callManager.DepartureTriggered(); //true for about 1 s after a successful group quorum roll
+    public float movingStartTime { get; set; }
+    public Vector2 departureHeading => callManager.DepartureHeading;
 
     [SerializeField]
     [Tooltip("For how long (seconds) to wait until giving a call")]
@@ -26,6 +28,8 @@ public class Meerkat : Entity
     // todo - above is def not a fixed value
     // todo - how to handle above if it's not a fixed cooldown
     
+    private static int _nextId = 0;
+    public int callerId { get; private set; }
 
     private float _lastCallTime = 0f;
 
@@ -76,7 +80,7 @@ public class Meerkat : Entity
     }
 
     private void Awake() {
-        
+        callerId = _nextId++;
     }
     private void Start() {
         callManager.addMeerkat(this);
@@ -213,5 +217,19 @@ public class Meerkat : Entity
         //  - forget calls heard over time
         ForgetCalls();
         // todo - how to implement above regarding close calls
+    }
+
+    // called every frame by the Foraging state, but rolls at most once per chorus
+    public void ConsiderJoiningChorus()
+    {
+        if (!callManager.ChorusOpen) return;
+        int id = callManager.ChorusId;
+        if (id == _lastChorusConsidered) return;
+        _lastChorusConsidered = id;
+
+        // ASSUMED: the worse this meerkat's own patch is going, the likelier it joins
+        float p = Mathf.Clamp01(_failedDigs / Mathf.Max(1, _foragingPatience));
+        if (Random.value < p)
+            callManager.sendCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero, callerId));
     }
 }

@@ -6,12 +6,14 @@ public class Call
     readonly public CT type;
     readonly public Vector3 pos;
     readonly public Vector3 direction;
+    readonly public int callerId;
 
-    public Call(CT type, Vector3 pos, Vector3 direction)
+    public Call(CT type, Vector3 pos, Vector3 direction, int callerId)
     {
         this.type = type;
         this.pos = pos;
         this.direction = direction;
+        this.callerId = callerId;
     }
 }
 
