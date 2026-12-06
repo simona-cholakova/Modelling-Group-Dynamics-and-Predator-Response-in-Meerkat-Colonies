@@ -24,6 +24,7 @@ public class Meerkat : Entity
     [Tooltip("For how long (seconds) to wait until giving a call")]
     private float callCooldown = 10;      // for how long (seconds) to memorize certain calls
     // todo - above is def not a fixed value
+    // todo - how to handle above if it's not a fixed cooldown
     
 
     private float _lastCallTime = 0f;
@@ -59,6 +60,10 @@ public class Meerkat : Entity
     private bool _inDanger;
     public bool inDanger {get {return _inDanger;}}
 
+
+    // last time predator was seen
+    private float _predatorSeen;
+    public float PredatorSeen {get {return _predatorSeen; }}
     // todo - set like a stress variable, like for how long to run from predator's last seen position, even after predator is not visible
     // END Predator variables
 
@@ -181,6 +186,7 @@ public class Meerkat : Entity
 
         if (_inDanger){
             _threatPosition = predatorInfo.position;
+            _predatorSeen = Time.time;
         }else{
             _threatPosition = Vector3.zero;
         }

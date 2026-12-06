@@ -5,12 +5,43 @@ using UnityEngine;
 public class Entity : MonoBehaviour
 {
     // stuff every entity should have
-    public Vector3 velocityVector;  // for moving/applying forces to entity from scripts
-    // ! if there are possible race conditions on velocityVector, consider how to implement safe locking s.t everything is applied correctly
 
+
+    // velocity/rotation forces
+
+    // VELOCITY variables
+    // ? a state can set these values, but they are actually applied in here
+    // ! if there are possible race conditions on velocityVector, consider how to implement safe locking s.t everything is applied correctly
+    public Vector3 velocityVector;  // for moving/applying forces to entity from scripts
+    // END VELOCITY variables
+
+
+    // ROTATION variables
+    [SerializeField]
+    [Tooltip("In degrees per second")]
+    protected float MaxAngularVelocity = 360f;
+    [SerializeField]
+    [Tooltip("Rate of how fast the angular velocity (AV) decreases. Decrese is done by multiplying with e^(-rate)")]
+    protected float AVDamping = 2f;
+
+    [SerializeField]
+    [Tooltip("Rate of how fast the angular force (AF) decreases. Decrese is done by multiplying with e^(-rate)")]
+    protected float AFDamping = 3f;
+
+    private float angularVelocity;  // degrees per second
+    private float angularForce;     // degrees per second^2
+
+    [SerializeField]
+     private float facingStiffness = 60f;      // snappiness, when turning to face a specific direction/pos
+
+    // END ROTATION variables
+
+    //  end velocity/rotation forces
+
+    // todo - disable/enable view recalculation
+    // todo - for some states, ex. meerkat while digging
 
     // energy variables
-    // todo - remove health variables below
     private float _energy;
 
     // todo - increase energy when consuming food by setting Energy, not _energy
@@ -18,7 +49,7 @@ public class Entity : MonoBehaviour
         get {return _energy;}
         // below set just checks if it's in range [0, max_energy]
         // if out of bounds sets it to 0 or max_energy
-        set{_energy = value < 0 ? 0 : value > _maxEnergy ? _maxEnergy : value;}
+        set{_energy = Mathf.Clamp(value, 0, _maxEnergy);}
     }
 
     // todo - think whether below is needed
@@ -36,13 +67,6 @@ public class Entity : MonoBehaviour
     // end energy variables
 
 
-    [SerializeField]
-    protected float _health;
-    public float Health { get {return _health; }}
-
-    [SerializeField]
-    private float _maxHealth = 100f;
-    public float maxHealth { get {return _maxHealth; }}
 
     [SerializeField]
     private StateSO initialState;
@@ -67,7 +91,9 @@ public class Entity : MonoBehaviour
 
     [SerializeField]
     [Tooltip("How long to wait (seconds) before its vision should be recalculated, ie to recalculate what it sees. ")]
-    protected float viewRecalculation = 1f;
+    private float _defaultViewRecalc = 1f;
+    protected float _viewRecalculation = 1f;
+    public float ViewRecalculation {get {return _viewRecalculation;} set{_viewRecalculation = value;}}
     protected float lastViewRecalc;
     // END Vision variables
 
@@ -79,27 +105,65 @@ public class Entity : MonoBehaviour
     protected MeerkatsInfo meerkatsInfo = default;
     // END Info Singleton variables
 
-    public void DealDamage(float damage)
+
+
+    // rotation methods
+    // so states can make an entity rotate, not just instantly, 
+    // but rather say rotate this way
+    // and then it's gradually applied - physics based
+    public void SetRotationForce(float force)
     {
-        // Debug.Log(this.name + " attacked");
-        // Debug.Log("Health before: " + _health);
-        // Debug.Log("Damage of attack: " + damage);
-        if (damage >= _health) 
-        { 
-            _health = 0;
-            // todo - death handling
-        }
-        else
-        {
-            _health -= damage;
-        }
-        // Debug.Log("Health after: " + _health);
+        angularForce = force;
     }
-    
-    void Awake()
+
+    public void AddRotationImpulse(float impulse)
     {
-        stateMachine = new StateMachine(initialState);   
+        angularVelocity += impulse;
     }
+
+    // facing method
+    // Returns the angular force that turns the entity toward the target pos
+    public float ComputeFacingForce(Vector2 target)
+    {
+        Vector2 dir = target - (Vector2)transform.position;
+        if (dir.sqrMagnitude < 0.0001f) return 0f;
+
+        float targetAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + spriteForwardOffset;
+
+        // Shortest signed angle in [-180, 180], handles the 359 -> 0 wrap
+        float error = Mathf.DeltaAngle(transform.eulerAngles.z, targetAngle);
+
+        // Extra braking so it settles without overshooting (critical damping)
+        float extraDamping = Mathf.Max(0f, 2f * Mathf.Sqrt(facingStiffness) - damping);
+
+        return facingStiffness * error - extraDamping * angularVelocity;
+    }
+
+    public void FaceTowards(Vector2 target)
+    {
+        angularForce = ComputeFacingForce(target);
+    }        
+
+    // what gets called in update
+    private void UpdateRotation()
+    {
+        float dt = Time.deltaTime;
+        angularVelocity += angularForce * dt;
+        
+        // decay
+        angularVelocity *= Mathf.Exp(-AFDamping * dt);
+        angularForce *= Mathf.Exp(-AFDamping * dt);
+
+        // in case it's faster than max speed in either direction
+        angularVelocity = Mathf.Clamp(angularVelocity, -MaxAngularVelocity, MaxAngularVelocity);
+
+        // apply rotation
+        Transform.Rotate(0f, 0f, angularVelocity * dt);
+    }
+
+    // end rotation methods
+
+
 
 
     // Vision methods
@@ -166,7 +230,20 @@ public class Entity : MonoBehaviour
         // ? this method should be overriden by inheriting classes
         // ? the method is public in case some state needs to trigger a view recalc
     }
-    // Vision methods
+
+    public void ResetViewRecalc()
+    {
+        _viewRecalculation = _defaultViewRecalc;
+    }
+    // end Vision methods
+
+
+    // base monobehaviour methods 
+    void Awake()
+    {
+        stateMachine = new StateMachine(initialState);   
+    }
+
 
     protected virtual void Update() {
         
@@ -183,8 +260,12 @@ public class Entity : MonoBehaviour
         // state machine
         stateMachine.Update(this);
         
+        // update rotation - calculate and apply inside the method
+        UpdateRotation();
+
         // apply movement
         this.transform.position += (velocityVector * Time.deltaTime);
     }
+    // base monobehaviour methods 
 
 }

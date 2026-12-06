@@ -23,5 +23,8 @@ public enum CT
     runCall,
     recruitCall,
     recruitMobCall,
-
+    // sentinel calls below
+    alarm,
+    longSentinel,
+    shortSentinel
 }
