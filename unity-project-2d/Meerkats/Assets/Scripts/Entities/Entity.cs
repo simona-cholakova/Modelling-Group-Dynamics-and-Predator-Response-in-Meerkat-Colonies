@@ -52,6 +52,8 @@ public class Entity : MonoBehaviour
         set{_energy = Mathf.Clamp(value, 0, _maxEnergy);}
     }
 
+    public float energyPercentage {get {return Energy / _maxEnergy; }}
+
     // todo - think whether below is needed
     // ? - could do without below and have energy be in range [0, 1]
     // ? - still think it maybe better if energy can have wider range like [0, 100]

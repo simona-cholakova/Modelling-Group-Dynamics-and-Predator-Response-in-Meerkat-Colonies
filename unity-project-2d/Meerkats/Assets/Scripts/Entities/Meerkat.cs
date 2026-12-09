@@ -11,7 +11,8 @@ public class Meerkat : Entity
     private Queue<Call> callQueue;
     private Queue<Call> _processedCloseCalls;
     public Queue<Call> processedCloseCalls {get {return _processedCloseCalls; }}
-    private int[] callsHeard;
+    private int[] _callsHeard;
+    public IReadOnlyList<int> callsHeard {get {return _callsHeard; }}
     private float[] callLastTime;
     [SerializeField]
     [Tooltip("For how long (seconds) to memorize certain calls")]
@@ -86,7 +87,7 @@ public class Meerkat : Entity
         callManager.addMeerkat(this);
         callQueue = new Queue<Call>(callManager.MaxQueueSize);
         _processedCloseCalls = new Queue<Call>(callManager.MaxQueueSize);
-        callsHeard = new int[Call.numberOfCalls];
+        _callsHeard = new int[Call.numberOfCalls];
         callLastTime = new float[Call.numberOfCalls];
     }
 
@@ -95,7 +96,7 @@ public class Meerkat : Entity
         // ! NOTE - CURRENTLY THE NUMBER OF CLOSE CALLS HEARD IS NOT STORED
         // ? SINCE IT'S CURRENLTY USED TO CALCULATE AN AVG POSITION
         // get number of calls a meerkat has heard recently of a specific call type 
-        return callsHeard[(int) type];
+        return _callsHeard[(int) type];
     }
 
 
@@ -124,7 +125,7 @@ public class Meerkat : Entity
 
         if(call.type != CT.closeCall) {
             // for non close calls just remember how many and when the last was heard
-            callsHeard[i]++;
+            _callsHeard[i]++;
             callLastTime[i] = Time.time;
             return;
         }
@@ -140,11 +141,11 @@ public class Meerkat : Entity
     private void ForgetCalls()
     {
         float now = Time.time;
-        for(int i=0; i<callsHeard.Length; i++)
+        for(int i=0; i<_callsHeard.Length; i++)
         {
             if(now - callLastTime[i] > callMemory)
             {
-                callsHeard[i] = 0;
+                _callsHeard[i] = 0;
             }
         }
     }
