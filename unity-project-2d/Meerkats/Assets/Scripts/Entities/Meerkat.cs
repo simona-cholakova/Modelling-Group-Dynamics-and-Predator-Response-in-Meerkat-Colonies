@@ -252,7 +252,6 @@ public class Meerkat : Entity
 
     protected override void Update()
     {
-        processCalls();
 
         base.Update();
 
