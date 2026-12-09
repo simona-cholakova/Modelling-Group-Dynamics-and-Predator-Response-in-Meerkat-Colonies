@@ -50,7 +50,8 @@ public class M_Foraging : MState
         Vector3 current = m.transform.position;
 
         Vector3 output_force = Vector3.zero;
-        foreach (Call call in m.processedCloseCalls)
+        // todo - maybe use time as weight?
+        foreach (var (time, call) in m.recentCallers.Values)
         {
             Vector3 diff = current - call.pos;
             float distance = new Vector2(diff.x, diff.y).magnitude;
@@ -91,6 +92,5 @@ public class M_Foraging : MState
         {
             m.MakeCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero, m.callerId));
         }
-        m.ConsiderJoiningChorus();
     }
 }

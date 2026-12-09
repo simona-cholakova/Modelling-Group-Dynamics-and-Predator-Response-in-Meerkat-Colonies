@@ -21,7 +21,6 @@ public class M_Moving : MState
     protected override void onEnter(Entity entity)
     {
         if (entity is not Meerkat m) return;
-        m.movingStartTime = Time.time;
     }
 
     protected override void onExit(Entity entity)
@@ -37,7 +36,7 @@ public class M_Moving : MState
         Vector3 output_force = Vector3.zero;
 
         // spacing from close calls (same as foraging)
-        foreach (Call call in m.processedCloseCalls)
+        foreach (var (_, call) in m.recentCallers.Values)
         {
             Vector3 diff = current - call.pos;
             float distance = new Vector2(diff.x, diff.y).magnitude;

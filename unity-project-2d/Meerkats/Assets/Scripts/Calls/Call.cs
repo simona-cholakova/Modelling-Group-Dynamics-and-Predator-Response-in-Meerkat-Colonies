@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Call
 {
-    readonly public static int numberOfCalls = 6;
+    readonly public static int numberOfCallTypes = System.Enum.GetValues(typeof(CT)).Length;
     readonly public CT type;
     readonly public Vector3 pos;
     readonly public Vector3 direction;
@@ -14,6 +14,25 @@ public class Call
         this.pos = pos;
         this.direction = direction;
         this.callerId = callerId;
+    }
+
+    // kinda makes sense to put it here
+    public static float Timeout(CT type)
+    {
+        // how long a call should last depending on its type
+        // todo - add for other call types, specific values
+        switch (type)
+        {
+            case CT.closeCall:
+                return 2f;
+            case CT.movingCall:
+                return 10f;
+            case CT.foragingCall:
+                return 10f;
+            default:
+                Debug.Log($"Timeout for calls of {type} is not defined. Going to default of 10 seconds");
+                return 10f;
+        }
     }
 }
 

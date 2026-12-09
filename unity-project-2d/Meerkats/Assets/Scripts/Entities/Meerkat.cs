@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using UnityEngine;
 
 
@@ -6,6 +7,9 @@ public class Meerkat : Entity
 {
 
     // EVENT variables
+
+
+    // CHORUS EVENT
     [SerializeField]
     [Tooltip("How long to wait before concluding all the callse heard in the curent chorus. To evaluate some conditions once per chorus start")]
     private float chorusTimeout = 1f;
@@ -18,6 +22,7 @@ public class Meerkat : Entity
     // to not do a for loop every frame
     // save a bit on time
     private bool activeChorus;
+    // END CHORUS EVENT
 
     // todo - split call variables below into different categories
     // todo - cause right now it's almost everything is call related
@@ -27,19 +32,22 @@ public class Meerkat : Entity
     // CALL variables
     [SerializeField]
     private CallManager callManager;
-    private Queue<Call> callQueue;
-    private Queue<Call> _processedCloseCalls;
-    public Queue<Call> processedCloseCalls {get {return _processedCloseCalls; }}
+
+    // used for knowing when to 'forget' a call
+    // key is caller id
+    // time - the time the caller gave a call
+    // type - type of the call given by caller
+    private Dictionary<int, (float time, Call call)> _recentCallers;
+    public IReadOnlyDictionary<int, (float time, Call call)> recentCallers {get {return _recentCallers; }}
+
+    // using a dictionary for above, since I think it's kinda wasteful to use an array which might have lots of empty values most of the time
+    // also if meerkats die/spawn, there might be some spots in the array which will remain null for a while
+    // even if pooling is used, the 1st argument still holds that it will be empty most of the time
+
     private int[] _callsHeard;
     public IReadOnlyList<int> callsHeard {get {return _callsHeard; }}
-    private float[] callLastTime;
-    [SerializeField]
-    [Tooltip("For how long (seconds) to memorize certain calls")]
-    private float callMemory = 20;      // for how long (seconds) to memorize certain calls
-    // todo - can make above a different length for every call
-    private int _lastChorusConsidered = -1;
-    public bool groupDeparture => callManager.DepartureTriggered(); //true for about 1 s after a successful group quorum roll
-    public float movingStartTime { get; set; }
+    
+    
     public Vector2 departureHeading => callManager.DepartureHeading;
 
     [SerializeField]
@@ -96,8 +104,16 @@ public class Meerkat : Entity
 
     public void receiveCall(Call call)
     {
-        // todo - check unique caller id here
-        callQueue.Enqueue(call);
+        if(_recentCallers.TryGetValue(call.callerId, out var stored))
+        {
+            if(stored.call.type != call.type)
+            {
+                _callsHeard[(int) stored.call.type]--;
+                _callsHeard[(int) call.type]++;
+            }
+        }
+        _recentCallers[call.callerId] = (Time.time, call);
+
     }
 
     private void Awake() {
@@ -105,10 +121,7 @@ public class Meerkat : Entity
     }
     private void Start() {
         callManager.addMeerkat(this);
-        callQueue = new Queue<Call>(callManager.MaxQueueSize);
-        _processedCloseCalls = new Queue<Call>(callManager.MaxQueueSize);
-        _callsHeard = new int[Call.numberOfCalls];
-        callLastTime = new float[Call.numberOfCalls];
+        _callsHeard = new int[Call.numberOfCallTypes];
     }
 
     public int getNumberOfCallsHeard(CT type)
@@ -120,53 +133,26 @@ public class Meerkat : Entity
     }
 
 
-    // CALL PROCESSING METHODS
-
-    private void processCalls()
-    {
-        // * - process call queue
-        // * at most 10 calls
-        // todo - think of above
-
-        Call call;
-        int cnt = 0;
-        while(callQueue.Count > 0 && cnt < 10)
-        {
-            call = callQueue.Dequeue();
-            processCall(call);
-            cnt++;
-        }
-        
-    }
-    private void processCall(Call call)
-    {
-
-        int i = (int) call.type;
-
-        if(call.type != CT.closeCall) {
-            // for non close calls just remember how many and when the last was heard
-            _callsHeard[i]++;
-            callLastTime[i] = Time.time;
-            return;
-        }
-
-        int n = Mathf.Max(_processedCloseCalls.Count, callManager.MaxQueueSize);
-        if(n == callManager.MaxQueueSize)
-        {
-            _processedCloseCalls.Dequeue();
-        }
-        _processedCloseCalls.Enqueue(call);
-    }
+    // CALL PROCESSING METHODS    
 
     private void ForgetCalls()
     {
         float now = Time.time;
-        for(int i=0; i<_callsHeard.Length; i++)
+        
+        // list of ids to remove, ie calls to 'forget'
+        var toRemove = new List<int>();
+        foreach(var (callerId, (time, call)) in _recentCallers)
         {
-            if(now - callLastTime[i] > callMemory)
+            if(now - time >= Call.Timeout(call.type))
             {
-                _callsHeard[i] = 0;
+                toRemove.Add(callerId);
+                _callsHeard[(int) call.type]--;
             }
+        }
+        // remove the calls over timeout
+        foreach(var id in toRemove)
+        {
+            _recentCallers.Remove(id);
         }
     }
 
@@ -275,19 +261,5 @@ public class Meerkat : Entity
         // todo - how to implement above regarding close calls
 
         CheckActiveChorus();
-    }
-
-    // called every frame by the Foraging state, but rolls at most once per chorus
-    public void ConsiderJoiningChorus()
-    {
-        if (!callManager.ChorusOpen) return;
-        int id = callManager.ChorusId;
-        if (id == _lastChorusConsidered) return;
-        _lastChorusConsidered = id;
-
-        // ASSUMED: the worse this meerkat's own patch is going, the likelier it joins
-        float p = Mathf.Clamp01(_failedDigs / Mathf.Max(1, _foragingPatience));
-        if (Random.value < p)
-            callManager.sendCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero, callerId));
     }
 }
