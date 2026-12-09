@@ -249,9 +249,9 @@ public class Entity : MonoBehaviour
 
 
     // base monobehaviour methods 
-    void Awake()
+    protected virtual void Awake()
     {
-        stateMachine = new StateMachine(initialState);   
+        stateMachine = new StateMachine(initialState);
     }
 
 

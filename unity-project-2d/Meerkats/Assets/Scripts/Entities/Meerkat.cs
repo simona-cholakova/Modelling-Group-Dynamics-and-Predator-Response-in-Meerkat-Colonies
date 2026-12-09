@@ -48,7 +48,9 @@ public class Meerkat : Entity
     public IReadOnlyList<int> callsHeard {get {return _callsHeard; }}
     
     
-    public Vector2 departureHeading => callManager.DepartureHeading;
+    public Vector2 departureHeading { get; set; } = Vector2.right;
+    public float movingStartTime { get; set; }
+    public float votingStartTime { get; set; }
 
     [SerializeField]
     [Tooltip("For how long (seconds) to wait until giving a call")]
@@ -104,24 +106,31 @@ public class Meerkat : Entity
 
     public void receiveCall(Call call)
     {
-        if(_recentCallers.TryGetValue(call.callerId, out var stored))
+        bool isNew = !_recentCallers.TryGetValue(call.callerId, out var stored);
+        bool typeChanged = !isNew && stored.call.type != call.type;
+
+        if (isNew) _callsHeard[(int) call.type]++;
+        else if (typeChanged)
         {
-            if(stored.call.type != call.type)
-            {
-                _callsHeard[(int) stored.call.type]--;
-                _callsHeard[(int) call.type]++;
-            }
+            _callsHeard[(int) stored.call.type]--;
+            _callsHeard[(int) call.type]++;
         }
         _recentCallers[call.callerId] = (Time.time, call);
 
+        //a new unique caller (re)starts the chorus timer; repeat calls from the same caller don't
+        if ((isNew || typeChanged) && call.type != CT.closeCall) UpdateChorusType(call.type);
     }
 
-    private void Awake() {
+    protected override void Awake() {
+        base.Awake();
         callerId = _nextId++;
+        _recentCallers = new Dictionary<int, (float time, Call call)>();
+        _callsHeard = new int[Call.numberOfCallTypes];
+        _chorusUpdate = new float[Call.numberOfCallTypes];
+        for (int i = 0; i < _chorusUpdate.Length; i++) _chorusUpdate[i] = -1f;
     }
     private void Start() {
         callManager.addMeerkat(this);
-        _callsHeard = new int[Call.numberOfCallTypes];
     }
 
     public int getNumberOfCallsHeard(CT type)
@@ -167,13 +176,46 @@ public class Meerkat : Entity
 
         return true;
     }
+
+    // VOTING methods
+    // like MakeCall, but ignores callCooldown, so a vote is always sent
+    public void SendCallNow(CT type)
+    {
+        departureHeading = PickHeading(type);
+        callManager.sendCall(new Call(type, transform.position, departureHeading, callerId));
+        _lastCallTime = Time.time;
+    }
+
+    // copy the heading of the earliest other voter, else pick a random one (ASSUMED)
+    private Vector2 PickHeading(CT type)
+    {
+        float oldest = float.MaxValue;
+        Vector2 h = Vector2.zero;
+        foreach (var kv in _recentCallers)
+        {
+            if (kv.Key == callerId) continue;
+            var (time, call) = kv.Value;
+            if (call.type == type && call.direction.sqrMagnitude > 0.01f && time < oldest)
+            {
+                oldest = time;
+                h = call.direction;
+            }
+        }
+        if (h == Vector2.zero)
+        {
+            float a = Random.Range(0f, 2f * Mathf.PI);
+            h = new Vector2(Mathf.Cos(a), Mathf.Sin(a));
+        }
+        return h.normalized;
+    }
+    // END VOTING methods
     // END CALL PROCESSING METHODS
 
      // Food methods
     public void Dig()
     {
         // * - cast a collider at current spot
-        Collider2D hit = Physics2D.OverlapCircle(transform.position, digRadius, foodLayer);
+        Collider2D hit = Physics2D.OverlapCircle(transform.position, digRadius, 1 << foodLayer);
 
         // * - if any food is hit, consume it
         if(hit != null)
@@ -238,6 +280,7 @@ public class Meerkat : Entity
         // called once per every new call
         int i = (int) callType;
         _chorusUpdate[i] = Time.time;
+        activeChorus = true;
     }
     // end Chorus event method
 
