@@ -183,7 +183,7 @@ public class Entity : MonoBehaviour
         // the vision of entity is defined as a cone
         // with radius and width of angle
         Vector2 otherPos = entity.transform.position;
-        Vector2 toTarget = otherPos - forward;
+        Vector2 toTarget = otherPos - (Vector2)transform.position;
 
         // check if target is not that far, within the enitity's vision radius
         // using squares since it's faster than computing square root

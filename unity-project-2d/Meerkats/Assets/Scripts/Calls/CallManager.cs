@@ -51,7 +51,7 @@ public Vector2 DepartureHeading { get; private set; } = Vector2.right;
     
     public void sendCall(Call call)
     {
-        if (call.type == CT.movingCall) RegisterMovingCall(call.callerId); // if the call is a moving call, also register it for the chorus
+        //if (call.type == CT.movingCall) RegisterMovingCall(call.callerId); // if the call is a moving call, also register it for the chorus
 
         foreach (Meerkat meerkat in meerkats)
         {

@@ -21,6 +21,7 @@ public class M_Moving : MState
     protected override void onEnter(Entity entity)
     {
         if (entity is not Meerkat m) return;
+        m.movingStartTime = Time.time;
     }
 
     protected override void onExit(Entity entity)

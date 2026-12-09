@@ -1,0 +1,10 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "PatienceExhausted", menuName = "Conditions/Meerkats/Patience Exhausted")]
+public class PatienceExhaustedCondition : TCondition
+{
+    public override bool Check(Entity entity)
+    {
+        return entity is Meerkat m && m.tryMoveCall;
+    }
+}
