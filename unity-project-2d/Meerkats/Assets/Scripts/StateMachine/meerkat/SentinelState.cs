@@ -16,35 +16,35 @@ public class SentinelState : MState
     protected override void onEnter(Entity entity)
     {
         entity.velocityVector = Vector3.zero;
-        entity.viewRecalculation = viewRecalculation;
+        entity.ViewRecalculation = viewRecalculation;
     }
 
     protected override void onUpdate(Entity entity)
     {
         if (entity is not Meerkat m) return;
         
-        Call call;
-        float angularForce;
+        
+        CT callType;
         float t = Time.time - m.PredatorSeen;
         if (t < 10)
         {
             // ? - if predator was seen recently, rotate to face the position it was last seen
             m.FaceTowards(m.threatPosition);
             // - give alarm call
-            call = new Call(CT.alarm, m.transform.position, Vector3.zero);
+            callType = CT.alarm;
         }else {
             // ? - random rotation to explore
             m.AddRotationImpulse(Random.Range(-maxRandomRotationImpulse, maxRandomRotationImpulse));
             if (t < 60){
                 // - give long call
-                call = new Call(CT.longSentinel, m.transform.position, Vector3.zero);
+                callType = CT.longSentinel;
             }else
             {
                 // - give short call
-                call = new Call(CT.shortSentinel, m.transform.position, Vector3.zero);
+                callType = CT.longSentinel;
             }
         }
-        m.MakeCall(call);
+        m.MakeCall(new Call(callType, m.transform.position, Vector3.zero,m.callerId));
 
     }
 

@@ -128,13 +128,14 @@ public class Entity : MonoBehaviour
         Vector2 dir = target - (Vector2)transform.position;
         if (dir.sqrMagnitude < 0.0001f) return 0f;
 
-        float targetAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg + spriteForwardOffset;
+        float targetAngle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
 
         // Shortest signed angle in [-180, 180], handles the 359 -> 0 wrap
         float error = Mathf.DeltaAngle(transform.eulerAngles.z, targetAngle);
 
         // Extra braking so it settles without overshooting (critical damping)
-        float extraDamping = Mathf.Max(0f, 2f * Mathf.Sqrt(facingStiffness) - damping);
+        // todo - check whether `AVDamping` below works well or another variable is needed
+        float extraDamping = Mathf.Max(0f, 2f * Mathf.Sqrt(facingStiffness) - AVDamping);
 
         return facingStiffness * error - extraDamping * angularVelocity;
     }
@@ -158,7 +159,7 @@ public class Entity : MonoBehaviour
         angularVelocity = Mathf.Clamp(angularVelocity, -MaxAngularVelocity, MaxAngularVelocity);
 
         // apply rotation
-        Transform.Rotate(0f, 0f, angularVelocity * dt);
+        transform.Rotate(0f, 0f, angularVelocity * dt);
     }
 
     // end rotation methods
@@ -248,7 +249,7 @@ public class Entity : MonoBehaviour
     protected virtual void Update() {
         
         // view recalculation
-        if(Time.time - lastViewRecalc > viewRecalculation)
+        if(Time.time - lastViewRecalc > ViewRecalculation)
         {
             RecalculateView();
             lastViewRecalc = Time.time;
