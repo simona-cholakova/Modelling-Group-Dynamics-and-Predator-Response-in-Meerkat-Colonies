@@ -69,10 +69,17 @@ public class Entity : MonoBehaviour
     // end energy variables
 
 
+    // state machine variables
+    // todo - decide when below is set to true
+    // ? on every call heard?
+    // ? set to false in Update after StateMachine update
+    protected bool _eventOccured = false;   // so that some probabilistic conditions are checked only when new events occur, not every frame
+    public bool eventOccured {get {return _eventOccured; }}
 
     [SerializeField]
     private StateSO initialState;
     private StateMachine stateMachine;
+    // end state machine variables
 
     // Vision variables
     [SerializeField]
@@ -263,6 +270,8 @@ public class Entity : MonoBehaviour
         // state machine
         stateMachine.Update(this);
         
+        _eventOccured = false;
+
         // update rotation - calculate and apply inside the method
         UpdateRotation();
 

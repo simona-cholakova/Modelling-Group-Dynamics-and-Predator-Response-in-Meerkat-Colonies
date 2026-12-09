@@ -5,6 +5,25 @@ using UnityEngine;
 public class Meerkat : Entity
 {
 
+    // EVENT variables
+    [SerializeField]
+    [Tooltip("How long to wait before concluding all the callse heard in the curent chorus. To evaluate some conditions once per chorus start")]
+    private float chorusTimeout = 1f;
+
+    private float[] _chorusUpdate;
+    // _chorusStarted[i] - the last time a chorus update of this type of calls
+    // for now just using it for movingCall for foraging -> moving transition
+    // reset to -1 when chorus ends
+
+    // to not do a for loop every frame
+    // save a bit on time
+    private bool activeChorus;
+
+    // todo - split call variables below into different categories
+    // todo - cause right now it's almost everything is call related
+
+    // end EVENT variables
+
     // CALL variables
     [SerializeField]
     private CallManager callManager;
@@ -77,6 +96,7 @@ public class Meerkat : Entity
 
     public void receiveCall(Call call)
     {
+        // todo - check unique caller id here
         callQueue.Enqueue(call);
     }
 
@@ -184,6 +204,7 @@ public class Meerkat : Entity
 
     }
     // END Food methods
+    // Vision methods
     public override void RecalculateView()
     {
         base.RecalculateView();
@@ -196,9 +217,43 @@ public class Meerkat : Entity
             _threatPosition = Vector3.zero;
         }
     }
-    // Vision methods
 
     // END Vision methods
+
+
+    // Chorus event methods
+    // to fire an event once per chorus
+    private void CheckActiveChorus()
+    {
+        if(!activeChorus) return;
+
+        bool active=false;
+        // do a for loop through 
+        for(int i=0; i<_chorusUpdate.Length; i++)
+        {
+            if(_chorusUpdate[i] != -1)
+            {
+                active = true;
+                if(Time.time - _chorusUpdate[i] >= chorusTimeout)
+                {
+                    _chorusUpdate[i] = -1;
+                    _eventOccured = true;
+                }
+            }
+        }
+        if (!active)
+        {
+            activeChorus = false;
+        }
+    }
+
+    private void UpdateChorusType(CT callType)
+    {
+        // called once per every new call
+        int i = (int) callType;
+        _chorusUpdate[i] = Time.time;
+    }
+    // end Chorus event method
 
     void OnEnable()
     {
@@ -218,6 +273,8 @@ public class Meerkat : Entity
         //  - forget calls heard over time
         ForgetCalls();
         // todo - how to implement above regarding close calls
+
+        CheckActiveChorus();
     }
 
     // called every frame by the Foraging state, but rolls at most once per chorus
