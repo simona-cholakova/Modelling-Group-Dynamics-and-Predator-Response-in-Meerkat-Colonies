@@ -39,13 +39,10 @@ public class M_ForagingSO : StateSO {
     [Tooltip("How long to wait (seconds) until trying to dig again")]
     private float digCooldown = 0.35f;
 
-    
-    
 
-    void OnEnable() {
-        if(_state == null)
-        {
-            _state = new M_Foraging(_energyDecay, exploringForce,  maxTurn, repulsiveForce, attractiveForce, closeLimit, farLimit, digCooldown);
-        }
+
+    protected override void CreateState()
+    {
+        _state = new M_Foraging(_energyDecay, exploringForce,  maxTurn, repulsiveForce, attractiveForce, closeLimit, farLimit, digCooldown);
     }
 }

@@ -9,6 +9,8 @@ public class M_Voting : MState
     public M_Voting(float energyDecay, CT voteCallType) : base(energyDecay)
     {
         this.voteCallType = voteCallType;
+
+        this.name = "Voting";
     }
 
     protected override void onEnter(Entity entity)

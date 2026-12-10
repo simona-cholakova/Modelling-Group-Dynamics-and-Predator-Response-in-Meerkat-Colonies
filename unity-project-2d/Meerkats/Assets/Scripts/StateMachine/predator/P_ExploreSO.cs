@@ -16,13 +16,8 @@ public class P_ExploreSO : StateSO
     private float turnCooldown = 3f;
 
 
-    
-
-    private void OnEnable()
+    protected override void CreateState()
     {
-        if(_state == null)
-        {
-            _state = new P_Explore(speed, maxTurn, turnCooldown);
-        }
+        _state = new P_Explore(speed, maxTurn, turnCooldown);
     }
 }

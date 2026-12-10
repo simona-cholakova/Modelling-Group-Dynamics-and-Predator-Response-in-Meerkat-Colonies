@@ -16,5 +16,5 @@ MonoBehaviour:
   - _toState: {fileID: 11400000, guid: b16edb44598b888448363960a6217434, type: 2}
     conditions:
     - {fileID: 11400000, guid: 5ce508d11219a544a97be1cdbe09a872, type: 2}
-  _energyDecay: 1
+  _energyDecay: 0.5
   voteCallType: 1

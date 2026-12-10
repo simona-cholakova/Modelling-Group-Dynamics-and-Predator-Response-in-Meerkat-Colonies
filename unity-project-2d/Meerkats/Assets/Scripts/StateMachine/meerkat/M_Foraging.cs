@@ -27,6 +27,9 @@ public class M_Foraging : MState
         this.far_limit = far_limit;
 
         this.dig_cooldown = dig_cooldown;
+
+
+        this.name = "Foraging";
     }
 
     protected override void onEnter(Entity entity)
@@ -88,9 +91,9 @@ public class M_Foraging : MState
             // todo - make the meerkat stationary for a few secs while it digs
         }
 
-        // if (m.tryMoveCall)
-        // {
-        //     m.MakeCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero, m.callerId));
-        // }
+        if (m.tryMoveCall)
+        {
+            m.MakeCall(new Call(CT.movingCall, Vector3.zero, Vector3.zero, m.callerId, false));
+        }
     }
 }

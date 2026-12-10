@@ -196,7 +196,7 @@ public class Meerkat : Entity
     {
         // ? this method is so that the states can make a call
         float now = Time.time;
-        if(now - _lastCallTime < callCooldown) return false;
+        if(now - _lastCallTime < Call.Timeout(call.type)) return false;
 
         callManager.sendCall(call);
         _lastCallTime = now;

@@ -7,8 +7,8 @@ public class M_VotingSO : StateSO
     [Tooltip("Which call type this voting state is about: movingCall for leaving a patch, recruitCall for mobbing, ...")]
     private CT voteCallType = CT.movingCall;
 
-    private void OnEnable()
+    protected override void CreateState()
     {
-        if (_state == null) _state = new M_Voting(_energyDecay, voteCallType);
+        _state = new M_Voting(_energyDecay, voteCallType);
     }
 }

@@ -52,7 +52,7 @@ public class Environment : MonoBehaviour {
         else
         {
             // - instantiate new food obj
-            go = Instantiate(foodPrefab);
+            go = Instantiate(foodPrefab, transform);
             go.GetComponent<Food>().SetManager(this); //without it, the first time a meerkat eats food -error, because Food doesn’t know its manager
             total_spawned_food++;
         }

@@ -12,10 +12,9 @@ public class M_MovingSO : StateSO
     [SerializeField] private float repulsiveForce = 1;
     [SerializeField] private float attractiveForce = 1.5f;
 
-    private void OnEnable()
+    protected override void CreateState()
     {
-        if (_state == null)
-            _state = new M_Moving(_energyDecay, speedMultiplier, exploringForce, maxTurn,
+        _state = new M_Moving(_energyDecay, speedMultiplier, exploringForce, maxTurn,
                                   repulsiveForce, attractiveForce, closeLimit, farLimit);
     }
 }

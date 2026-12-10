@@ -40,4 +40,23 @@ public abstract class StateSO : ScriptableObject
         return null;
     }
 
+    // every inheriting class should override this to create the _state instance
+    protected abstract void CreateState();
+
+    // below is, so that the state object is recreated when parameters/arguments are changed
+    #if UNITY_EDITOR
+    public void OnValidate()
+    {
+        CreateState();
+        // Debug.Log($"Creating state (type <{_state.name}>) again, OnValidate!");
+    }
+#endif
+
+    public virtual void OnEnable()
+    {
+        if(_state == null)
+        {
+            CreateState();
+        }
+    }
 }

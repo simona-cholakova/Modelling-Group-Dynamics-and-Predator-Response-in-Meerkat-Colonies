@@ -19,11 +19,11 @@ MonoBehaviour:
   - _toState: {fileID: 11400000, guid: 99da0d0613abc604f9d8d5c9539a5b72, type: 2}
     conditions:
     - {fileID: 11400000, guid: dc028bfabc99c2a40923bfe0ffe9b6cb, type: 2}
-  _energyDecay: 2
+  _energyDecay: 1
   speedMultiplier: 2.1
   exploringForce: 0.5
-  maxTurn: 0.1
+  maxTurn: 5
   closeLimit: 2
   farLimit: 10
-  repulsiveForce: 1
-  attractiveForce: 1.5
+  repulsiveForce: 10
+  attractiveForce: 10

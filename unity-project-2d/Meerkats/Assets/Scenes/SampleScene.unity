@@ -134,7 +134,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &20331256
 Transform:
   m_ObjectHideFlags: 0
@@ -159,6 +159,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 331181389}
+  - component: {fileID: 331181390}
   m_Layer: 0
   m_Name: Foods
   m_TagString: Untagged
@@ -175,13 +176,28 @@ Transform:
   m_GameObject: {fileID: 331181388}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.54598, y: -0.67728, z: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 1}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 1647276847}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &331181390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 331181388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 833b37346c07fc14a845fd00915ebf44, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Environment
+  foodPrefab: {fileID: 1647276846}
+  MAX_FOOD_SPOTS: 50
+  MAX_X: 20
+  MAX_Y: 20
 --- !u!1 &757279107
 GameObject:
   m_ObjectHideFlags: 0
@@ -14417,13 +14433,14 @@ GameObject:
   - component: {fileID: 1647276847}
   - component: {fileID: 1647276848}
   - component: {fileID: 1647276849}
+  - component: {fileID: 1647276850}
   m_Layer: 8
   m_Name: Square
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1647276847
 Transform:
   m_ObjectHideFlags: 0
@@ -14433,11 +14450,11 @@ Transform:
   m_GameObject: {fileID: 1647276846}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.39402008, y: 0.78728, z: 0}
+  m_LocalPosition: {x: -0.39402008, y: 0.78728, z: 1}
   m_LocalScale: {x: 0.5, y: 0.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 331181389}
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1647276848
 SpriteRenderer:
@@ -14545,6 +14562,18 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1}
   m_EdgeRadius: 0
+--- !u!114 &1647276850
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1647276846}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 689f0ab1e3e18dd4a91414c8e4dd07af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Food
 --- !u!1 &1762581258
 GameObject:
   m_ObjectHideFlags: 0
@@ -14597,6 +14626,7 @@ SceneRoots:
   - {fileID: 757279111}
   - {fileID: 1762581260}
   - {fileID: 20331256}
+  - {fileID: 1647276847}
   - {fileID: 331181389}
   - {fileID: 1501292551}
   - {fileID: 824289063}

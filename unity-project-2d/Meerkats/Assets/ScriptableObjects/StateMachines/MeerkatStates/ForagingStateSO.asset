@@ -26,8 +26,8 @@ MonoBehaviour:
   _energyDecay: 1
   closeLimit: 2
   farLimit: 10
-  repulsiveForce: 1
-  attractiveForce: 1.5
-  exploringForce: 0.5
-  maxTurn: 0.35
-  digCooldown: 0.35
+  repulsiveForce: 10
+  attractiveForce: 10
+  exploringForce: 2
+  maxTurn: 5
+  digCooldown: 3

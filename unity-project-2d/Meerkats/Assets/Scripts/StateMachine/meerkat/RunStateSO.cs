@@ -5,7 +5,7 @@ public class RunStateSO : StateSO
 {
     [SerializeField] private float speed = 5f;
 
-    private void OnEnable()
+    protected override void CreateState()
     {
         _state = new M_Run(_energyDecay, speed);
     }

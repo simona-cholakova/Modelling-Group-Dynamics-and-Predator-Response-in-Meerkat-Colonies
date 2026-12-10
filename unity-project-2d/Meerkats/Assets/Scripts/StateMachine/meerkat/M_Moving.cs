@@ -16,6 +16,8 @@ public class M_Moving : MState
         this.attract_f = attract_f;
         this.close_limit = close_limit;
         this.far_limit = far_limit;
+
+        this.name = "Moving";
     }
 
     protected override void onEnter(Entity entity)

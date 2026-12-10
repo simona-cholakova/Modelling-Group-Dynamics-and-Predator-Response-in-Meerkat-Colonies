@@ -7,11 +7,9 @@ public class P_ChaseSO : StateSO
     [Tooltip("The speed with which the predator chases a prey. Should be ~2x faster than normal. Normal can be taken as the speed when exploring")]
     private float speed = 5f;
 
-    private void OnEnable()
+    protected override void CreateState()
     {
-        if(_state == null)
-        {
-            _state = new P_Chase(speed);
-        }
+        _state = new P_Chase(speed);
     }
+
 }

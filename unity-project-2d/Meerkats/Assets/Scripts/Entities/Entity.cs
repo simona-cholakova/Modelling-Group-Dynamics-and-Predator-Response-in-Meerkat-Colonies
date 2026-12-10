@@ -267,7 +267,7 @@ public class Entity : MonoBehaviour
         
         // energy decay
         Energy -= EnergyDecay * Time.deltaTime;
-        Debug.Log($"Energy ({Energy}), EnergyDecay ({EnergyDecay})");
+        // Debug.Log($"Energy ({Energy}), EnergyDecay ({EnergyDecay})");
         
         // state machine
         stateMachine.Update(this);
