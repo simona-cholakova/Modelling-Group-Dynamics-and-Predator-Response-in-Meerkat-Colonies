@@ -7,13 +7,16 @@ public class Call
     readonly public Vector3 pos;
     readonly public Vector3 direction;
     readonly public int callerId;
+    readonly public bool joined;   // true if this vote came from passing a roll, false if from lost patience
 
-    public Call(CT type, Vector3 pos, Vector3 direction, int callerId)
+
+    public Call(CT type, Vector3 pos, Vector3 direction, int callerId, bool joined)
     {
         this.type = type;
         this.pos = pos;
         this.direction = direction;
         this.callerId = callerId;
+        this.joined = joined;
     }
 
     // kinda makes sense to put it here

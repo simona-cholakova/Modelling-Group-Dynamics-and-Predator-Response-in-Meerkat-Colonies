@@ -15,7 +15,7 @@ public class M_Voting : MState
     {
         if (entity is not Meerkat m) return;
         m.votingStartTime = Time.time;
-        m.SendCallNow(voteCallType);   // my vote; I also hear it myself, so it counts in callsHeard
+        m.SendCallNow(voteCallType, !m.tryMoveCall);   // joined = entered without lost patience
         entity.velocityVector = Vector3.zero;
     }
 

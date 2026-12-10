@@ -179,11 +179,20 @@ public class Meerkat : Entity
 
     // VOTING methods
     // like MakeCall, but ignores callCooldown, so a vote is always sent
-    public void SendCallNow(CT type)
+    public void SendCallNow(CT type, bool joined = false)
     {
         departureHeading = PickHeading(type);
-        callManager.sendCall(new Call(type, transform.position, departureHeading, callerId));
+        callManager.sendCall(new Call(type, transform.position, departureHeading, callerId, joined));
         _lastCallTime = Time.time;
+    }
+
+    // how many of the unique callers of this type that I heard came from passing a roll (not lost patience)
+    public int JoinedCallers(CT type)
+    {
+        int cnt = 0;
+        foreach (var (time, call) in _recentCallers.Values)
+            if (call.type == type && call.joined) cnt++;
+        return cnt;
     }
 
     // copy the heading of the earliest other voter, else pick a random one (ASSUMED)
