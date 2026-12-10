@@ -249,13 +249,14 @@ public class Entity : MonoBehaviour
 
 
     // base monobehaviour methods 
-    protected virtual void Awake()
+    public virtual void Awake()
     {
         stateMachine = new StateMachine(initialState);
+        stateMachine.Reset(this);
     }
 
 
-    protected virtual void Update() {
+    public virtual void Update() {
         
         // view recalculation
         if(Time.time - lastViewRecalc > ViewRecalculation)
@@ -266,6 +267,7 @@ public class Entity : MonoBehaviour
         
         // energy decay
         Energy -= EnergyDecay * Time.deltaTime;
+        Debug.Log($"Energy ({Energy}), EnergyDecay ({EnergyDecay})");
         
         // state machine
         stateMachine.Update(this);

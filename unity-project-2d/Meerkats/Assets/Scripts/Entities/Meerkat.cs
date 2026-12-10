@@ -144,7 +144,7 @@ public class Meerkat : Entity
         if ((isNew || typeChanged) && call.type != CT.closeCall) UpdateChorusType(call.type);
     }
 
-    protected override void Awake() {
+    public override void Awake() {
         base.Awake();
         callerId = _nextId++;
         _recentCallers = new Dictionary<int, (float time, Call call)>();
@@ -291,7 +291,7 @@ public class Meerkat : Entity
         base.RecalculateView();
         
         MeerkatsViewCheck();
-        PredatorViewCheck();
+        // PredatorViewCheck();
     }
 
     private void MeerkatsViewCheck()
@@ -370,14 +370,13 @@ public class Meerkat : Entity
         meerkatsInfo.Remove(this);
     }
 
-    protected override void Update()
+    public override void Update()
     {
 
         base.Update();
 
         //  - forget calls heard over time
         ForgetCalls();
-        // todo - how to implement above regarding close calls
 
         CheckActiveChorus();
     }

@@ -53,7 +53,7 @@ public class Predator : Entity{
     {
         
     }
-    protected override void Update()
+    public override void Update()
     {
         base.Update();
         _hunger -= hungerDeterioration * Time.deltaTime / 60;
