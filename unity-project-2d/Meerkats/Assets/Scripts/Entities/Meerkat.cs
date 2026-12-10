@@ -125,7 +125,7 @@ public class Meerkat : Entity
 
     // END Vision variables
 
-    private static readonly int foodLayer = LayerMask.NameToLayer("Food");
+    private static int foodLayer;
 
     public void receiveCall(Call call)
     {
@@ -153,6 +153,8 @@ public class Meerkat : Entity
         for (int i = 0; i < _chorusUpdate.Length; i++) _chorusUpdate[i] = -1f;
 
         visibleMeerkats = new Dictionary<int, Meerkat>();
+
+        foodLayer = LayerMask.NameToLayer("Food");
     }
     private void Start() {
         callManager.addMeerkat(this);
