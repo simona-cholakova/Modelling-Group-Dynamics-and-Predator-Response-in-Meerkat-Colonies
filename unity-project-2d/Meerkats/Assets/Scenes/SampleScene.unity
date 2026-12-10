@@ -437,7 +437,7 @@ Sprite:
       height: 4
     textureRectOffset: {x: 0, y: 0}
     atlasRectOffset: {x: -1, y: -1}
-    settingsRaw: 2112
+    settingsRaw: 3136
     uvTransform: {x: 4, y: 2, z: 4, w: 2}
     downscaleMultiplier: 1
   m_AtlasRD:
@@ -518,7 +518,7 @@ Sprite:
         format: 0
         dimension: 0
       m_DataSize: 80
-      _typelessdata: 000000bf0000003f000000000000003f0000003f00000000000000bf000000bf000000000000003f000000bf000000000000000000000000000000000000000000000000000000000000000000000000
+      _typelessdata: 000000bf0000003f000000000000003f0000003f00000000000000bf000000bf000000000000003f000000bf00000000000000000000803f0000803f0000803f00000000000000000000803f00000000
     m_Bindpose: []
     m_BlendShapes:
       vertices: []
@@ -14255,7 +14255,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!212 &1501292550
 SpriteRenderer:
   serializedVersion: 3
@@ -14325,7 +14325,7 @@ Transform:
   m_GameObject: {fileID: 1501292549}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.19695, y: 0.201, z: 0}
+  m_LocalPosition: {x: -14.07, y: -0.9, z: 0}
   m_LocalScale: {x: 1, y: 2.5, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14344,12 +14344,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Predator
   velocityVector: {x: 0, y: 0, z: 0}
-  _health: 0
-  _maxHealth: 100
+  MaxAngularVelocity: 360
+  AVDamping: 2
+  AFDamping: 3
+  facingStiffness: 60
+  _maxEnergy: 100
+  _energyDecay: 0
   initialState: {fileID: 0}
   viewRadius: 0
   viewAngle: 1.5
-  viewRecalculation: 1
+  _defaultViewRecalc: 1
   predatorInfo: {fileID: 0}
   meerkatsInfo: {fileID: 0}
   hungerDeterioration: 0.2
@@ -14459,16 +14463,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Meerkat
   velocityVector: {x: 0, y: 0, z: 0}
-  _health: 0
-  _maxHealth: 100
+  MaxAngularVelocity: 360
+  AVDamping: 2
+  AFDamping: 3
+  facingStiffness: 60
+  _maxEnergy: 100
+  _energyDecay: 0
   initialState: {fileID: 0}
   viewRadius: 0
   viewAngle: 1.5
-  viewRecalculation: 1
+  _defaultViewRecalc: 1
   predatorInfo: {fileID: 0}
   meerkatsInfo: {fileID: 0}
+  chorusTimeout: 1
   callManager: {fileID: 11400000, guid: 785c68c42085e754a80f0e1f2fcc0aec, type: 2}
-  callMemory: 20
   callCooldown: 10
   digRadius: 1
   _foragingPatience: 0

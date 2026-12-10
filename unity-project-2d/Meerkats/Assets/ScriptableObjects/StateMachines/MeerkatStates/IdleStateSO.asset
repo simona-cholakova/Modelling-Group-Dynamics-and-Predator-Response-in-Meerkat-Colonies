@@ -12,5 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4f4a45de7dc9a7542a4ead6836496108, type: 3}
   m_Name: IdleStateSO
   m_EditorClassIdentifier: Assembly-CSharp::IdleStateSO
-  transitions: []
+  transitions:
+  - _toState: {fileID: 11400000, guid: 31e5f3ead637a004f8af77962ed6a16e, type: 2}
+    conditions:
+    - {fileID: 11400000, guid: 3421643da1a486249b078b60385bbd5b, type: 2}
   _energyDecay: -1

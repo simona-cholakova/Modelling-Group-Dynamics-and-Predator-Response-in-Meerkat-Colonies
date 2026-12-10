@@ -12,8 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dd8c1ade5dcc0fd4ca67d7a1fecb3667, type: 3}
   m_Name: ForagingStateSO
   m_EditorClassIdentifier: Assembly-CSharp::M_ForagingSO
-  transitions: []
-  _energyDecay: 0
+  transitions:
+  - _toState: {fileID: 11400000, guid: 99da0d0613abc604f9d8d5c9539a5b72, type: 2}
+    conditions:
+    - {fileID: 11400000, guid: dc028bfabc99c2a40923bfe0ffe9b6cb, type: 2}
+  - _toState: {fileID: 11400000, guid: 376e1d56846ddfa48b32d475788ba616, type: 2}
+    conditions:
+    - {fileID: 11400000, guid: ff449fb26352e6345ba2462c03bbaeac, type: 2}
+  - _toState: {fileID: 11400000, guid: b16edb44598b888448363960a6217434, type: 2}
+    conditions:
+    - {fileID: 11400000, guid: c6fc91c38f77059428c048ab0c9008a6, type: 2}
+    - {fileID: 11400000, guid: 0708223451ea1e749a03af52ec4cedda, type: 2}
+  _energyDecay: 1
   closeLimit: 2
   farLimit: 10
   repulsiveForce: 1
