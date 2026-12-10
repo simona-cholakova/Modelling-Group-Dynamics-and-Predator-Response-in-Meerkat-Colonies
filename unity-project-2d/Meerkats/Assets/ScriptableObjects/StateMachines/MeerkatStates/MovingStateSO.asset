@@ -15,7 +15,7 @@ MonoBehaviour:
   transitions:
   - _toState: {fileID: 11400000, guid: 31e5f3ead637a004f8af77962ed6a16e, type: 2}
     conditions:
-    - {fileID: 0}
+    - {fileID: 11400000, guid: 6142049f535c6334b99dcfcdc6352b19, type: 2}
   _energyDecay: 0
   speedMultiplier: 2.1
   exploringForce: 0.5

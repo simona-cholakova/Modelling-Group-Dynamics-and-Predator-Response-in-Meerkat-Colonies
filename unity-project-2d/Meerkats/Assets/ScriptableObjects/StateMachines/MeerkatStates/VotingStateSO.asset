@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718aea06abac0ba4cb769620ce84edef, type: 3}
   m_Name: VotingStateSO
   m_EditorClassIdentifier: Assembly-CSharp::M_VotingSO
-  transitions: []
+  transitions:
+  - _toState: {fileID: 11400000, guid: b16edb44598b888448363960a6217434, type: 2}
+    conditions:
+    - {fileID: 0}
   _energyDecay: 0
   voteCallType: 1

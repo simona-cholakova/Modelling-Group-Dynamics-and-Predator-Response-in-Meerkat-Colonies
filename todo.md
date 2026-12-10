@@ -4,6 +4,9 @@
 
 - **test run!**
 
+- setup instructions in `README.md`
+	- so others can try to run it themselves
+
 - research question
 	- other researches in `Kalahari Meerkat Project`
 	- maybe send an email to ask authors what they think?

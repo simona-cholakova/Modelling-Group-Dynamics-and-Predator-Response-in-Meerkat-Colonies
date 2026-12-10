@@ -1,6 +1,6 @@
 using UnityEngine;
 
-[CreateAssetMenu(fileName = "IdleStateSO", menuName = "Scriptable Objects/Meerkat/Idle State")]
+[CreateAssetMenu(fileName = "IdleStateSO", menuName = "Meerkat States/Idle State")]
 public class IdleStateSO : StateSO
 {
     private void OnEnable()

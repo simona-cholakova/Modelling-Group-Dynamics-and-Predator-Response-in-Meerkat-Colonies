@@ -1,6 +1,7 @@
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
+using System.Linq;
 using UnityEngine;
+
 
 
 public class Meerkat : Entity
@@ -47,6 +48,23 @@ public class Meerkat : Entity
     private int[] _callsHeard;
     public IReadOnlyList<int> callsHeard {get {return _callsHeard; }}
     
+    public float closestCallDistance {get
+        {
+            float res = float.PositiveInfinity;
+            Vector2 pos = this.transform.position;
+            foreach(var (_, call) in recentCallers.Values)
+            {
+                float dist = (pos - (Vector2)call.pos).sqrMagnitude;
+                if(dist < res * res)
+                {
+                    res = dist;
+                }
+            }
+            return Mathf.Sqrt(res);
+        }
+    }
+
+
     
     public Vector2 departureHeading { get; set; } = Vector2.right;
     public float movingStartTime { get; set; }
@@ -101,8 +119,13 @@ public class Meerkat : Entity
     // todo - set like a stress variable, like for how long to run from predator's last seen position, even after predator is not visible
     // END Predator variables
 
+    // Vision variables
+    private Dictionary<int, Meerkat> visibleMeerkats;
+    // todo - think if maybe using some interface for above is better instead of exposing whole Meerkat class
 
-    private readonly int foodLayer = 8;
+    // END Vision variables
+
+    private static readonly int foodLayer = LayerMask.NameToLayer("Food");
 
     public void receiveCall(Call call)
     {
@@ -128,6 +151,8 @@ public class Meerkat : Entity
         _callsHeard = new int[Call.numberOfCallTypes];
         _chorusUpdate = new float[Call.numberOfCallTypes];
         for (int i = 0; i < _chorusUpdate.Length; i++) _chorusUpdate[i] = -1f;
+
+        visibleMeerkats = new Dictionary<int, Meerkat>();
     }
     private void Start() {
         callManager.addMeerkat(this);
@@ -217,6 +242,23 @@ public class Meerkat : Entity
         }
         return h.normalized;
     }
+
+    // get the number of visible neighbours moving faster than `speed`
+    public int neighbourCountFilter(float speed)
+    {
+        int cnt = 0;
+        float sqrSpeed = speed * speed;
+        foreach(var m in visibleMeerkats.Values)
+        {
+            if(m.velocityVector.sqrMagnitude > sqrSpeed)
+            {
+                cnt++;
+            }
+        }
+
+        return cnt;
+    }
+
     // END VOTING methods
     // END CALL PROCESSING METHODS
 
@@ -245,6 +287,30 @@ public class Meerkat : Entity
     public override void RecalculateView()
     {
         base.RecalculateView();
+        
+        MeerkatsViewCheck();
+        PredatorViewCheck();
+    }
+
+    private void MeerkatsViewCheck()
+    {
+        // empty the dictionary before re-setting it
+        // todo - maybe it can be optimized
+        visibleMeerkats.Clear();
+
+        // saves the observable speed of each visible neighbour
+        foreach(var m in meerkatsInfo.meerkats)
+        {
+            if(m == this) continue;
+            if (CanSee(m))
+            {
+                visibleMeerkats[m.callerId] = m;
+            }
+        }
+    }
+
+    private void PredatorViewCheck()
+    {
         _inDanger = CanSee(predatorInfo.predator);
 
         if (_inDanger){

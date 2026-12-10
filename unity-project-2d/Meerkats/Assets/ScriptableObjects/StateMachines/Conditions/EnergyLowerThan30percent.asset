@@ -12,4 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 384ae7eacbf0c064589bb064a5b43193, type: 3}
   m_Name: EnergyLowerThan30percent
   m_EditorClassIdentifier: Assembly-CSharp::EnergyLowerThan
-  minEnergy: 0.3
+  threshold: 0.3
