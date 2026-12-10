@@ -7,6 +7,11 @@
 - setup instructions in `README.md`
 	- so others can try to run it themselves
 
+- simplify Call / make it realistic
+	- remove `callerId` - it can be done in the method in Meerkat, doesn't have to be stored in call
+	- remove `joined` - it doesn't apply to every call, only for quorums
+	- remove `direction` - kinda unrealistic, instead infer it from position
+
 - research question
 	- other researches in `Kalahari Meerkat Project`
 	- maybe send an email to ask authors what they think?

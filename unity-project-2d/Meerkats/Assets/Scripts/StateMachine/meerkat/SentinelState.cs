@@ -44,7 +44,7 @@ public class SentinelState : MState
                 callType = CT.longSentinel;
             }
         }
-        m.MakeCall(new Call(callType, m.transform.position, Vector3.zero,m.callerId));
+        m.MakeCall(new Call(callType, m.transform.position, Vector3.zero,m.callerId, false));
 
     }
 
