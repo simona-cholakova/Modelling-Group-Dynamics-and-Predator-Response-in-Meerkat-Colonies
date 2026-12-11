@@ -152,6 +152,8 @@ public class Meerkat : Entity
     }
     private void Start() {
         callManager.addMeerkat(this);
+        // set random energy
+        _energyDecay = Random.Range(0, _maxEnergy);
     }
 
     public int getNumberOfCallsHeard(CT type)
@@ -269,7 +271,7 @@ public class Meerkat : Entity
         {
             // ? not checking if below is null, since above collision is cast on foodLayer only
             Food food = hit.GetComponent<Food>();
-            food.Consume();
+            Energy += food.Consume();
             _failedDigs = 0;
 
             // todo - energy gained and stuff - 2nd progress report

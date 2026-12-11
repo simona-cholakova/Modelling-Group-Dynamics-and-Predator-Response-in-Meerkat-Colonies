@@ -14,8 +14,12 @@ public class Food : MonoBehaviour {
         manager = e;
     }
 
-    public void Consume()
+    public float Consume()
     {
         manager.poolFood(this);
+
+        // return a random value
+        // todo - make below an argument
+        return Random.Range(1, 10);
     }
 }
