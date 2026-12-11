@@ -24,8 +24,11 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c6fc91c38f77059428c048ab0c9008a6, type: 2}
     - {fileID: 11400000, guid: 0708223451ea1e749a03af52ec4cedda, type: 2}
   _energyDecay: 1
-  closeLimit: 4
-  farLimit: 20
+  closeLimit: 2
+  farLimit: 7
   maxTurn: 0.35
   digCooldown: 3
   wanderJitter: 0.5
+  alignmentRate: 1.5
+  maxSteer: 2
+  maxSpeed: 3

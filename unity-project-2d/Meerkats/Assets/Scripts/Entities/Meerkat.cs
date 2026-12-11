@@ -153,7 +153,7 @@ public class Meerkat : Entity
     private void Start() {
         callManager.addMeerkat(this);
         // set random energy
-        _energyDecay = Random.Range(0, _maxEnergy);
+        Energy = Random.Range(0, _maxEnergy);
     }
 
     public int getNumberOfCallsHeard(CT type)
@@ -377,6 +377,10 @@ public class Meerkat : Entity
         CheckActiveChorus();
 
         // keep making close calls
-        MakeCall(new Call(CT.closeCall, transform.position, transform.forward, callerId, false));
+        // todo - balance when to make close calls, compared to other calls
+        if (!tryMoveCall)
+        {
+            MakeCall(new Call(CT.closeCall, transform.position, transform.forward, callerId, false));
+        }
     }
 }

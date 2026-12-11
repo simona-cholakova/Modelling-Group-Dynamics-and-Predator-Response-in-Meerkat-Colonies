@@ -56,6 +56,8 @@ public class M_ForagingSO : StateSO {
         // reset failed dig counter for foraging patience
         // related to how long to try until giving up
         // and moving to another location
+
+        m.SendCallNow(CT.foragingCall);
     }
 
     protected override void onExit(Entity entity)
