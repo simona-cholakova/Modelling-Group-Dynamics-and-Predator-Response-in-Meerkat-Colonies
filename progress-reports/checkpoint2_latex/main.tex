@@ -1,0 +1,329 @@
+\documentclass[9pt, twoside]{pnas-new}
+
+% \geometry{left=2cm, right=2cm, top=2cm, bottom=2cm}
+% Use the lineno option to display guide line numbers if required.
+
+\articletype{COLLECTIVE BEHAVIOUR}%%%% Article topic/classification
+
+\templatetype{pnasmathematics} % Choose template
+% {pnasresearcharticle} = Template for a two-column research article
+% {pnasmathematics} = Template for a one-column mathematics article
+% {pnasinvited} = Template for a PNAS invited submission
+%\onecolumn
+
+\usepackage{afterpage}
+\usepackage{tabularx}
+\usepackage{geometry}
+\usepackage{enumitem}
+
+% todo - remove draft watermarks
+
+\begin{document}
+
+\title{Modelling Group Dynamics and Predator Response in Meerkat Colonies}
+
+% Use letters for affiliations, numbers to show equal authorship (if applicable) and to indicate the corresponding author
+\author[1]{Simona Cholakova}
+\author[1]{Filip Trajkoski}
+
+\affil[1]{Faculty of Computer and Information Science, University of Ljubljana, 1000 Slovenia}
+% \affil[c]{Affiliation Three}
+
+
+% todo - remove below or not
+% Please add a significance statement to explain the relevance of your work
+\significancestatement{Many animals, from meerkats to fish and birds, survive by moving and staying alert together, yet computer models rarely connect vigilance, warning calls and collective decisions to field measurements. We present an open simulation of a meerkat colony in which every decision is local and every rule is either taken from field data or labelled as an assumption. Its group-departure mechanism follows a measured quorum curve, so the model can be checked against the observations it was built from and extended as new data appear.}
+
+% Please include corresponding author, author contribution and author declaration information
+\authorcontributions{CONTRIBUTIONS}
+\authordeclaration{The authors declare no competing interests.}
+\equalauthors{\textsuperscript{1}S.C. contributed equally to this work with F.T.}
+\correspondingauthor{\textsuperscript{2}To whom correspondence should be addressed. E-mail: sc60333@student.uni-lj.si \\
+ft63405@student.uni-lj.si}
+% todo - change above e-mail forfinal submission
+
+% At least three keywords are required at submission. Please provide three to five keywords, separated by the pipe symbol.
+\keywords{meerkats $|$ collective movement $|$ quorum decision-making $|$ agent-based model $|$ alarm calls $|$ simulation}
+
+\begin{abstract}
+Meerkats forage in cohesive groups, watch for predators, and coordinate through distinct call types, yet few computational models combine vigilance, calls and collective movement. We build an open agent-based simulation of a meerkat colony in Unity 2D whose behaviour is governed by transparent rules, and whose parameters are taken from published field observations wherever they exist. Each agent runs a state machine, communicates through calls, perceives through a vision cone, and shares its environment with a predator and food. Our main mechanism is a decentralised quorum for leaving a foraging patch: each meerkat counts the callers it hears and decides on its own. We calibrate individual decision probabilities so that the group-level departure rate follows the logistic curve measured in wild meerkats~\cite{bousquet2011}. We describe an incremental testing protocol and the data we log to check the simulation against these observations. Results are not yet available and will be added to the repository as they are produced.
+\end{abstract}
+
+
+% \doi{\url{www.pnas.org/cgi/doi/10.1073/pnas.XXXXXXXXXX}}
+
+\maketitle
+\thispagestyle{firststyle}
+\ifthenelse{\boolean{shortarticle}}{\ifthenelse{\boolean{singlecolumn}}{\abscontentformatted}{\abscontent}}{}
+
+
+
+\Firstpage
+
+
+%The \Firstpage command is used to format the first page text column size. The same size will be maintained for subsequent paragraph until the \Endparasplit or \Parasplit command is encountered.
+
+
+% If your first paragraph (i.e. with the \dropcap) contains a list environment (quote, quotation, theorem, definition, enumerate, itemize...), the line after the list may have some extra indentation. If this is the case, add \parshape=0 to the end of the list environment.
+
+\section{Introduction}
+\label{introduction}
+
+Group-living animals must stay together and stay safe using only local information and no central leader. Meerkats (\textit{Suricata suricatta}) forage in cohesive groups, rely on sentinels, and coordinate through a rich vocal repertoire. Field studies describe the mechanisms: quorum-based departure~\cite{bousquet2011}, referential alarm calls~\cite{manser2001} and discrete sentinel calls~\cite{rauber2017}, and close calls that keep the group together~\cite{gall2017,engesser2022}.
+
+Our aim is an agent-based simulation that is faithful to these biological observations. Every rule is either taken from a measurement or labelled as an assumption, so the model can be inspected, tested and improved as new observations are added.
+
+\textbf{Contributions.}
+\begin{enumerate}[noitemsep]
+\item An open-source, rule-based simulation of a meerkat colony in which every decision is local, with no central controller.
+\item A general \emph{Voting} state, parametrized by call type, that implements quorum decisions and can be reused (for example for recruiting a mob).
+\item A calibration that keeps individual probabilistic decisions consistent with the group-level curve measured in the field.
+\item Testing protocol: start from nothing and incrementally add new states, features. Data has not yet been collected.
+\end{enumerate}
+
+
+
+\section{Related work}
+
+\textbf{Quorum decisions.} Bousquet et al.~\cite{bousquet2011} recorded 48 moving-call events in 12 wild groups of 6 to 19 animals. The probability that group speed increased rose sharply when the number of callers went from two to three; a logistic fit gave $T = 2.57$ and $\beta = 1.03$, and group speed roughly doubled (3.31 to 7.06~m/min). Moving calls did not change travel direction, and callers' dominance had no effect.
+
+
+\textbf{Sentinels and calls.} Clutton-Brock et al.~\cite{cluttonbrock1999} report that guarding is state-dependent: well-fed animals guard, from safe sites, without a strictly regular rota. Bednekoff~\cite{bednekoff1997} shows that apparent coordination can emerge from
+
+
+% TODO - BELOW WIDENTS THE TEXT AFTER THE 1ST PAGE
+% using \afterpage doesn't work for some reason
+\newpage
+\normalcolwidth
+
+individual state. Rauber and Manser~\cite{rauber2017} show that short sentinel calls act as all-clear signals and long calls as warnings.
+
+\textbf{Alarm calls and mobbing.} Receivers extract predator type and urgency from alarm calls~\cite{manser2001}. Graw and Manser~\cite{graw2007} study mobbing of snakes and other threats.
+
+\textbf{Cohesion.} Meerkats follow vocal hotspots made of close calls~\cite{gall2017}.
+
+
+\section{Methods}
+
+Our model is an agent-based simulation in Unity 6 (URP 2D) written in C\#. Every agent runs a state machine, communicates through calls and perceives through a vision cone. Rules come from field observations where measurements exist and are marked as assumed otherwise (Section~\ref{sec:params}).
+
+\subsection{Model}
+
+\subsubsection{Agents and states}
+
+Each agent runs a state machine built from Unity ScriptableObjects: states, transitions and conditions are assets, and a state's enter, update and exit logic lives in the state asset. A transition has a target state and a list of atomic conditions that must all hold, and transitions are checked in priority order every frame, so danger can override routine behaviour. Alternatives are written as several transitions to the same state.
+
+\begin{table}[h!]
+\centering
+\caption{Meerkat states.}
+\label{tab:meerkat-states}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}} l p{0.46\linewidth} l @{}}
+\toprule
+State & Role & Status \\
+\midrule
+Idle & Stationary, recovers energy & Implemented \\
+Foraging & Slow exploration, digging, spacing via close calls & Implemented \\
+Voting & Sends one vote call and waits for a quorum & Implemented \\
+Moving & Group travel at about 2.1 times foraging speed & Implemented \\
+Run & Flee a fast predator & Implemented \\
+Recruit, Mob & Gather and surround a slow predator & In Progress \\
+Sentinel & State-dependent guarding & In Progress \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The predator has Explore and Chase implemented (Chase picks one visible meerkat and moves at twice the exploring speed); Mobbed and Turn away, governed by a hunger variable, are designed but not implemented. At most one predator is present at a time.
+
+\textbf{Energy.} Each meerkat starts with a random amount of energy, which decays at a state-dependent rate and is recovered in Idle (negative decay) and when it consumes food. A low energy level sends the meerkat to Idle. Random starting energy prevents all meerkats from entering Idle together.
+
+\subsubsection{Perception, calls and movement}
+
+\textbf{Vision.} Each entity sees in a cone defined by a radius and an angle, recomputed at a fixed interval (default 1~s). We assume meerkats have a wide angle and short radius, and predators a narrow angle and longer radius.
+
+\textbf{Calls.} Calls go through a shared ScriptableObject (\texttt{CallManager}) and carry a type, position, direction and caller ID. Each meerkat stores one recent call per caller and forgets it after a type-specific timeout (moving call 10~s, close call 2~s), so the number of calls heard per type counts \emph{unique callers}. A chorus of one call type ends when no new unique caller has been heard for a timeout (1~s), and chorus-dependent conditions are evaluated once at that moment rather than every frame. Calls are currently delivered instantly to every meerkat.
+
+\textbf{Movement.} Spacing uses close calls instead of visual neighbours, because foraging meerkats often have their heads down: a call from closer than a lower limit repels, and one from farther than an upper limit attracts, as in the separation and cohesion rules of Reynolds' boids~\cite{reynolds1987}. Alignment is not modelled, since heading cannot be read from a call. Foraging adds a random exploration direction and digging, where each dig either finds food or increments a failed-dig counter. In Moving, a shared heading is added and the movement force is multiplied by 2.1, the measured ratio between moving and foraging speed~\cite{bousquet2011}. A meerkat may also switch to Moving without voting when it observes enough neighbours already moving, which models a pull from the group. Cohesion in Moving is still being tuned.
+
+\subsection{Quorum mechanism}
+
+The decision to leave a patch follows Bousquet et al.~\cite{bousquet2011}: a meerkat gives a moving call, and the group leaves if enough others join. The flow is Foraging $\to$ Voting $\to$ Moving, with Voting $\to$ Foraging on timeout. Voting is a general state parameterised by a call type, so it can implement other votes (for example recruiting a mob).
+
+\begin{enumerate}[noitemsep]
+\item \textbf{Initiators.} A meerkat whose failed digs reach its patience (randomised per meerkat, $\times 0.6$ to $\times 1.4$) enters Voting and sends one moving call. This models the hypothesis of Bousquet et al. that a meerkat calls because its patch is depleting.
+\item \textbf{Joiners.} When a chorus ends, each foraging meerkat that heard $n$ unique callers enters Voting with probability
+\begin{equation}
+P(n) = \frac{1}{1 + e^{-\beta (n - T)}}, \qquad T = 2.57,\ \beta = 1.03 ,
+\label{eq:sigmoid}
+\end{equation}
+the logistic curve fitted by Bousquet et al., where $T$ is the number of callers at which the probability is 0.5 and $\beta$ sets the steepness. We set $P(0) = 0$.
+\item \textbf{Quorum.} A voting meerkat sends one vote call and waits. It moves once it has heard at least 3 unique callers, including itself, and returns to Foraging if this does not happen before a timeout.
+\item \textbf{Heading.} The first voter picks a random heading and sends it in the call direction; later voters copy the earliest one they hear. Bousquet et al. found that moving calls do not change direction, so this choice is our assumption.
+\end{enumerate}
+
+No central entity decides: each meerkat counts calls, rolls and transitions using only the calls it has heard.
+
+\textbf{Calibration.} Bousquet et al. fitted Eq.~\ref{eq:sigmoid} to group outcomes. If every meerkat rolls $P(n)$ independently, the probability that at least one of $m$ potential voters passes is $1-(1-P)^m$, which grows with $m$ (with one caller and nine other meerkats it is about 81\%, against 17\% measured). To keep the group-level rate consistent with the field curve, first-wave rolls (no joiner has voted yet) use
+\begin{equation}
+p = 1 - \bigl(1 - P(n)\bigr)^{1/m}, \qquad m = N - n ,
+\label{eq:calibrated}
+\end{equation}
+where $N$ is the estimated group size and $n$ the number of callers (callers do not roll). Once a joiner has voted, later rolls use the unscaled $P(n)$, so a cascade can build. The calibration can be switched off, so both variants can be compared. It is our modelling choice, not a result of the cited work.
+
+\subsection{Parameters}
+\label{sec:params}
+
+``Paper'' means the value comes from the cited source; ``assumed'' means it is our choice.
+
+\begin{table*}[t]
+\centering
+\caption{Simulation parameters.}
+\label{tab:params}
+\small
+\begin{tabularx}{\textwidth}{@{}l l X@{}}
+\toprule
+Parameter & Value & Source \\
+\midrule
+Quorum curve $T$, $\beta$ & 2.57, 1.03 & Paper~\cite{bousquet2011} \\
+Moving / foraging speed ratio & 2.1 & Paper (7.06 / 3.31) \\
+Votes needed to move & 3 & Paper (quorum of 2 to 3); fixed count assumed \\
+Group size $N$ & 12 (sweep 6 to 19) & Paper range \\
+Foraging patience (failed digs) & 4, $\times 0.6$ to $\times 1.4$ per meerkat & Assumed \\
+Chorus timeout & 1~s & Assumed \\
+Voting timeout & 8~s & Assumed (playback bout length in the paper) \\
+Call memory (moving call) & 10~s & Assumed \\
+Call cooldown & 10~s & Assumed \\
+Moving duration & 30~s & Assumed (no stopping rule in the paper) \\
+Heading & Random, shared via call & Assumed (paper: calls do not affect direction) \\
+Spacing limits (close / far) & 2 / 10 & Assumed \\
+View radius / angle (meerkat) & 5 / 320 & Assumed \\
+Spawn minimum distance / radius & 2.5 / 10 & Assumed \\
+Starting energy & Random per meerkat & Assumed \\
+Group size used in calibration & Equals $N$ & Assumed \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Testing}
+
+We test incrementally: each stage adds one behaviour and is checked before the next is enabled, against the observation it is meant to reproduce.
+
+\begin{enumerate}[noitemsep]
+\item \textbf{Idle, Foraging:} energy cycle (no synchronised freezing), dig success, spacing.
+\item \textbf{Foraging, Voting, Moving:} departure rate against the field curve, by number of initiators.
+\item \textbf{Moving:} speed ratio (target 2.1) and cohesion.
+\item \textbf{Group-size sweep:} fixed quorum of 3 versus a quorum that grows with $N$.
+\item \textbf{Predator states, Run:} flee response, added once stages 2 and 3 are stable.
+\end{enumerate}
+
+Each run lasts 5 minutes of simulated time with a fixed seed, and several seeds are run per condition. We vary the number of initiators $k$ (forced, 1 to 5), the group size $N$ (6, 9, 12, 16, 19), calibration on or off, and the quorum rule; everything else in Table~\ref{tab:params} stays constant. Per run we log the total number of choruses attempted, the number of successful choruses (the group reached the quorum and moved), and successes by number of initiators. Per chorus we log start and end time, initiators, joiners, unique callers, success, the number of meerkats in Moving 10~s after the first vote and the maximum group spread. A chorus starts with the first moving call heard and ends after a period without a new unique caller. Logs are committed as CSV files to the \texttt{testing/} folder of the repository.
+
+\subsubsection{Stages}
+
+\begin{table}[h]
+\centering
+\caption{Incremental testing stages.}
+\small
+\begin{tabularx}{\columnwidth}{@{}c l X@{}}
+\toprule
+Stage & States under test & What is checked \\
+\midrule
+1 & Idle, Foraging & Energy cycle (no synchronised freezing), dig success, spacing \\
+2 & Foraging, Voting, Moving & Quorum departure rate against the field curve; effect of the number of initiators \\
+3 & Moving, return to Foraging & Speed ratio (target 2.1), cohesion during Moving \\
+4 & Group-size sweep & Fixed quorum of 3 versus a quorum that grows with $N$ \\
+5 & Predator states, Run & Flee response; added once stages 2 and 3 are stable \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Recruit, Mob and Sentinel are not yet implemented and are not tested.
+
+\subsubsection{Protocol}
+
+\begin{itemize}[noitemsep]
+\item \textbf{Run length.} Each run lasts 5 minutes of simulated time with a fixed random seed. Several runs with different seeds are made per condition.
+\item \textbf{Varied parameters.} Number of initiators $k$ (forced, 1 to 5), group size $N$ (6, 9, 12, 16, 19), calibration on or off, and a fixed versus scaled quorum.
+\item \textbf{Constant parameters.} Spawn layout and area, spacing limits, speeds and the speed ratio, view radius and angle, food density, call timeouts and cooldowns, and the moving duration (see Table of parameters).
+\item \textbf{Seeds.} The seed list is stored with the logs so that every run can be repeated.
+\end{itemize}
+
+
+
+% \subsection{Implementation}
+% \label{model-implementation}
+
+
+
+% todo - note on the 2D environment
+% todo - note on the visual perception being a cone
+
+\section{Results}
+
+\subsection{Implementation status}
+
+The simulation is implemented in Unity 6 (URP 2D) in C\#. A spawner places $N$ meerkats at random positions with a minimum distance between them. A meerkat is drawn as sprite, the predator as a red triangle and food as a green square.
+
+\subsection{Testing results}
+
+No test results have been collected yet. Logs will be added to the \texttt{testing/} folder of the repository as they are produced, and this section will report, per stage: the success rate by number of initiators against the predicted results by Bousquet et. al. \cite{bousquet2011} for 1 to 4 callers, with calibration on and off (Stage 2); the measured speed ratio against 2.1 and the group spread while Moving (Stage 3); and the departure rate for $N = 6$ to 19 with a fixed versus a scaled quorum (Stage 4).
+
+\section{Discussion}
+
+The simulation implements the quorum-based departure of Bousquet et al.~\cite{bousquet2011} without a central controller, and the testing protocol is ready to check it against the field curve. Next steps are to tune cohesion in Moving, to run the group-size sweep (6 to 19 meerkats) and to add sentinels~\cite{cluttonbrock1999,rauber2017}, alarm calls~\cite{manser2001} and mobbing~\cite{graw2007}.
+
+\textbf{Limitations.}
+\begin{itemize}[noitemsep]
+\item Many parameters are assumed and should be validated against field values.
+\item No test results are available yet, so agreement with the field data is untested.
+\item Calls reach every meerkat instantly; range and delay are not modelled.
+\item Cohesion in Moving is still imperfect, and sentinel, recruit and mob states are not implemented.
+\end{itemize}
+
+\section{Reproducibility}
+
+\begin{itemize}[noitemsep]
+\item \textbf{Software:} Unity Editor 6000.6.5f1 (URP 2D) C\#.
+\item \textbf{Code:} https://github.com/simona-cholakova/Modelling-Group-Dynamics-and-Predator-Response-in-Meerkat-Colonies.git. The Unity project is at Meerkats/, and setup instructions are in \texttt{README.md}.
+\item \textbf{Seeds:} each run uses a fixed seed, and the spawner has a \texttt{seed} field for repeatable layouts.
+\item \textbf{Parameters:} all values in Table ~\ref{tab:params} are ScriptableObject fields, so a run is described by the committed assets.
+
+\end{itemize}
+
+%The \Endparasplit command is used to end the formatting of the text column size that was set by the \Firstpage command. This will restore the default column size for the subsequent text.
+%
+%The \Parasplit command should be used if the page ends in the middle of a paragraph, allowing the column formatting to continue seamlessly on the next page.
+
+
+
+
+% \begin{figure}%[tbhp]
+% \centering
+% \includegraphics[width=.8\linewidth]{frog}
+% \caption{Placeholder image of a frog with a long example legend to show justification setting.}
+% \label{fig:frog1}
+% \end{figure}
+
+
+
+% \begin{SCfigure*}[\sidecaptionrelwidth][t]
+% \centering
+% \includegraphics[width=11.4cm,height=11.4cm]{frog}
+% \caption{This legend would be placed at the side of the figure, rather than below it.}\label{fig:side}
+% \end{SCfigure*}
+
+
+
+\dataavail{The source code, data and all materials used in this work are available in the project \href{https://github.com/simona-cholakova/Modelling-Group-Dynamics-and-Predator-Response-in-Meerkat-Colonies}{GitHub repository}.}
+
+
+\acknow{This work was carried out as part of a course project for Collective Behaviour at the Faculty of Computer and Information Science, University of Ljubljana. We thank Prof.\ Iztok Lebar Bajec for his guidance and feedback. S.C. implemeted the moving call quorum, some visual effects, the meerkat spawner and wrote the report. F.T. implemented the scriptable objects, conditions for transition foraging to moving state, keeping track of calls and helped with writing the report.
+}
+
+\showacknow % Display the acknowledgements section
+
+% Bibliography
+\bibliography{pnas-sample}
+
+\end{document}
