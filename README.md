@@ -1,6 +1,42 @@
 # Modelling Group Dynamics and Predator Response in Meerkat Colonies
 
-* * *
+
+## Setup instructions
+
+Required to install:
+- Unity Hub
+- Unity Editor version 6.6 - the exact version we're using is 6000.6.5f1
+	- although not tested, it should work if you have 6.7 LTS as well
+	- but it might not work if you have a version earlier than 6.6!
+
+Clone the repository:
+```bash
+git clone git@github.com:simona-cholakova/Modelling-Group-Dynamics-and-Predator-Response-in-Meerkat-Colonies.git
+```
+
+Inside the repo, the unity project is contained inside the `Meerkats/` folder.
+
+In order to open the project:
+1. Open Unity Hub
+2. Go to the **Projects** - this should be open by default, if not you can click **Projects** on the side bar
+3. Click **Add** -> **Add project from disk**
+4. Select the `Meerkats/` folder to open
+
+Now the project should be present in your projects list, and you can open the project by simply clicking on it.
+
+Once the project is open, you can press play to see the simulation.
+At the point of writing this, it's substandard (in plain words, it still needs to be worked on).
+
+Note that it might take a couple of minutes to open it the first time, to install the default Unity libraries (which are in the .gitignore, so the repo isn't massive).
+
+To see the states and change the state parameters, navigate inside the Unity Editor to the folder `ScriptableObjects/StateMachine`, inside the `Assets` folder which should be default location opened.
+The states for the a meerkat agent is inside the `MeerkatStates` folder in here.
+When you click on any of the files inside here, in the inspector tab you can see:
+- transitions from this State to other states
+	- each transition is defined by a list of conditions chained by an AND operator
+- parameters for the state - used to modify the behaviour of the agent who is in that state
+
+
 
 ## Project Description
 
