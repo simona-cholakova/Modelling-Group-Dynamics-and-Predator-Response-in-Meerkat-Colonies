@@ -13,9 +13,13 @@ public class Entity : MonoBehaviour
     // ? a state can set these values, but they are actually applied in here
     // ! if there are possible race conditions on velocityVector, consider how to implement safe locking s.t everything is applied correctly
     public Vector3 velocityVector;  // for moving/applying forces to entity from scripts
+    
+    public float wanderHeading;    // the direction the meerkat wants to go
+    // random stuff, need something for when exploring
+    // so that it's continous turn, not jitter around a single point
     // END VELOCITY variables
 
-
+    // todo - refactor below to work with facing
     // ROTATION variables
     [SerializeField]
     [Tooltip("In degrees per second")]
@@ -251,6 +255,8 @@ public class Entity : MonoBehaviour
     // base monobehaviour methods 
     public virtual void Awake()
     {
+        wanderHeading = Random.Range(0, 2*Mathf.PI);
+
         stateMachine = new StateMachine(initialState);
         stateMachine.Reset(this);
     }

@@ -3,18 +3,106 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "MovingStateSO", menuName = "Meerkat States/Moving State")]
 public class M_MovingSO : StateSO
 {
-    [SerializeField] [Tooltip("Moving speed relative to foraging. Measured: 7.06 / 3.31 = 2.1")]
-    private float speedMultiplier = 2.1f;
-    [SerializeField] private float exploringForce = 0.5f;   // keep equal to the Foraging value
+    // TODO - change it so that it's different from foraging state
+
     [SerializeField] private float maxTurn = 0.1f;
     [SerializeField] private float closeLimit = 2;
     [SerializeField] private float farLimit = 10;
-    [SerializeField] private float repulsiveForce = 1;
-    [SerializeField] private float attractiveForce = 1.5f;
 
-    protected override void CreateState()
+
+    [SerializeField]
+    [Tooltip("how strong the turns should be - closer to 0, less turns -> straighter path. If it's bigger than 1 it will turn more than above allowed maxTurn per second.")]
+    private float wanderJitter = 0.5f;
+
+    
+    [SerializeField]
+    [Tooltip("how much to align with neighbours")]
+    private float alignmentRate = 1.5f;
+    [SerializeField]
+    [Tooltip("Max from previous velocity to new velocity vector (steer).")]
+    private float maxSteer = 3f;        // changing from previous velocity to new velocity vector
+    [SerializeField]
+    [Tooltip("Max speed in this state")]
+    private float maxSpeed = 7f;
+
+    protected override void onEnter(Entity entity)
     {
-        _state = new M_Moving(_energyDecay, speedMultiplier, exploringForce, maxTurn,
-                                  repulsiveForce, attractiveForce, closeLimit, farLimit);
+        if (entity is not Meerkat m) return;
+        m.movingStartTime = Time.time;
+    }
+
+    protected override void onExit(Entity entity)
+    {
+        entity.velocityVector = Vector3.zero;
+    }
+
+    protected override void onUpdate(Entity entity)
+    {
+        if(entity is not Meerkat m)return;
+
+        Vector2 currentPos = m.transform.position;
+        Vector2 prevVelocity = m.velocityVector;
+
+
+        Vector2 spacing = Vector2.zero;
+        Vector2 alignment = Vector2.zero;
+
+        int cnt = 0;
+        // todo - maybe use time as weight?
+        foreach (var (time, call) in m.recentCallers.Values)
+        {
+            Vector2 diff = currentPos - (Vector2)call.pos;
+            float distance = diff.magnitude;
+
+            if(distance < closeLimit)
+            {
+                // * - repulsive force from too close meerkats
+                spacing += diff.normalized * (closeLimit - distance) / closeLimit;
+                
+            } else if (distance > farLimit)
+            {
+                // * - attractive force towards too far meerkats
+                spacing -= diff.normalized * Mathf.Min((distance - farLimit) / farLimit, 1f);
+            }
+            
+            
+            // ? alignment with the groups
+            // todo - swap below with the direction inferred by the last 2 successive calls, assuming they were recent if not there is no direction to be inferred
+            alignment += (Vector2)call.direction.normalized;
+
+
+            cnt++;
+        }
+        if(cnt > 0) spacing /= cnt;
+        
+        float dt = Time.deltaTime; 
+
+        // * - add some random heading
+        m.wanderHeading += Random.Range(-maxTurn, maxTurn) * dt * wanderJitter;
+
+        // adjust heading to align with group
+        if (alignment.sqrMagnitude > 1e-4f)
+        {
+            float avg = Mathf.Atan2(alignment.y, alignment.x);
+            float delta = Mathf.DeltaAngle(m.wanderHeading * Mathf.Rad2Deg, avg * Mathf.Rad2Deg) * Mathf.Deg2Rad;
+            m.wanderHeading += delta * Mathf.Clamp01(alignmentRate * dt);
+        }
+        
+        // direction of wandering, adjusted with possibly group alignment
+        Vector2 wanderDir = new Vector2(Mathf.Cos(m.wanderHeading), Mathf.Sin(m.wanderHeading));
+        
+
+        Debug.Log($"Spacing: {spacing}");
+
+        // todo use wander weight and spacing weight, instead of constants
+        Vector2 desired = 1f * wanderDir + 2f * spacing;
+        // normalize if it's big enough, else leave it to zero
+        desired = desired.sqrMagnitude > 1e-6f ? desired.normalized : Vector2.zero;        
+        
+        // steering from previous velocity to new
+        Vector2 steer = Vector2.ClampMagnitude(desired - prevVelocity, maxSteer);
+        Vector2 newVelocity = Vector2.ClampMagnitude(m.velocityVector + (Vector3)steer * dt, maxSpeed);
+        
+        m.velocityVector = (Vector3) newVelocity;
     }
 }

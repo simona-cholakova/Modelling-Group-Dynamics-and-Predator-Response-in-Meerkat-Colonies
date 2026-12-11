@@ -3,8 +3,19 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "IdleStateSO", menuName = "Meerkat States/Idle State")]
 public class IdleStateSO : StateSO
 {
-    protected override void CreateState()
+
+    public override void OnEnable()
     {
-        _state = new M_Idle(_energyDecay);
+        base.OnEnable();
+        stateName = "idle";
     }
+
+    protected override void onEnter(Entity entity)
+    {
+        entity.velocityVector = Vector3.zero;
+    }
+
+    protected override void onUpdate(Entity entity) { }
+
+    protected override void onExit(Entity entity) { }
 }

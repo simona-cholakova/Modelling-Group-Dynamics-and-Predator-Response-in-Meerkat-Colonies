@@ -16,8 +16,34 @@ public class P_ExploreSO : StateSO
     private float turnCooldown = 3f;
 
 
-    protected override void CreateState()
+    // todo - REMOVE BELOW
+    // ! below variable makes it NOT STATELESS
+    private float lastTurnTime;
+
+    protected override void onEnter(Entity entity)
     {
-        _state = new P_Explore(speed, maxTurn, turnCooldown);
+        lastTurnTime = 0f;
+    }
+
+    protected override void onExit(Entity entity)
+    {
+        entity.velocityVector = Vector3.zero;
+    }
+
+    protected override void onUpdate(Entity entity)
+    {
+        if(entity is not Predator p) return;
+
+        float now = Time.time;
+        if(now - lastTurnTime > turnCooldown)
+        {
+            float randomAngle = Random.Range(-maxTurn, maxTurn);
+            Vector3 currentDirection = new Vector3(Mathf.Cos(randomAngle), Mathf.Sin(randomAngle), 0f);
+            p.velocityVector = speed * currentDirection;
+        }
+        // setting velocity vector in the if block
+        // since if it doesn't change direction why re-set it again
+
+
     }
 }

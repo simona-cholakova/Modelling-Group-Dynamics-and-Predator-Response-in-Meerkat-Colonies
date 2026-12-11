@@ -16,9 +16,7 @@ public abstract class StateSO : ScriptableObject
     // player will likely move with different speed from enemies
     // but can use this for both - same MoveState, MoveStateSO - just different parameters
 
-
-    protected MState _state;
-    public MState state { get { return _state; } }
+    public string stateName {get; protected set;}
 
     // transitions to other states
     [SerializeField] private Transition[] transitions;
@@ -27,6 +25,7 @@ public abstract class StateSO : ScriptableObject
     [SerializeField]
     [Tooltip("How much energy decays (is decreased) per second while in this state")]
     protected float _energyDecay;
+    public float EnergyDecay {get {return _energyDecay;}}
 
     public virtual StateSO checkTransitions(Entity entity)
     {
@@ -40,23 +39,31 @@ public abstract class StateSO : ScriptableObject
         return null;
     }
 
-    // every inheriting class should override this to create the _state instance
-    protected abstract void CreateState();
-
-    // below is, so that the state object is recreated when parameters/arguments are changed
-    #if UNITY_EDITOR
-    public void OnValidate()
-    {
-        CreateState();
-        // Debug.Log($"Creating state (type <{_state.name}>) again, OnValidate!");
-    }
-#endif
 
     public virtual void OnEnable()
     {
-        if(_state == null)
-        {
-            CreateState();
-        }
+        
     }
+
+
+    // passing the StateMachine using as argument to get any components if needed
+    public virtual void OnEnter(Entity entity) {
+        // Debug.Log($"state <{name}> - on enter");
+        entity.EnergyDecay = EnergyDecay;
+        onEnter(entity);
+    }
+
+    public virtual void OnUpdate(Entity entity)
+    {
+        onUpdate(entity);
+    }
+
+    public virtual void OnExit(Entity entity)
+    {
+        onExit(entity);
+    }
+
+    protected abstract void onEnter(Entity entity);
+    protected abstract void onUpdate(Entity entity);
+    protected abstract void onExit(Entity entity);
 }

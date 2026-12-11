@@ -70,12 +70,6 @@ public class Meerkat : Entity
     public float movingStartTime { get; set; }
     public float votingStartTime { get; set; }
 
-    [SerializeField]
-    [Tooltip("For how long (seconds) to wait until giving a call")]
-    private float callCooldown = 10;      // for how long (seconds) to memorize certain calls
-    // todo - above is def not a fixed value
-    // todo - how to handle above if it's not a fixed cooldown
-    
     private static int _nextId = 0;
     public int callerId { get; private set; }
 
@@ -379,5 +373,8 @@ public class Meerkat : Entity
         ForgetCalls();
 
         CheckActiveChorus();
+
+        // keep making close calls
+        MakeCall(new Call(CT.closeCall, transform.position, transform.forward, callerId, false));
     }
 }

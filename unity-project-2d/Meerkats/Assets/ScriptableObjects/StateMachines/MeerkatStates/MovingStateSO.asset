@@ -22,7 +22,7 @@ MonoBehaviour:
   _energyDecay: 1
   speedMultiplier: 2.1
   exploringForce: 0.5
-  maxTurn: 5
+  maxTurn: 0.35
   closeLimit: 2
   farLimit: 10
   repulsiveForce: 10

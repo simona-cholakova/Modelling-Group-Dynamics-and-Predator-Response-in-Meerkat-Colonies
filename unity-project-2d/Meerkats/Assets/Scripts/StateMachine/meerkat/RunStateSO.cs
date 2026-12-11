@@ -5,8 +5,28 @@ public class RunStateSO : StateSO
 {
     [SerializeField] private float speed = 5f;
 
-    protected override void CreateState()
+
+    public override void OnEnable()
     {
-        _state = new M_Run(_energyDecay, speed);
+        base.OnEnable();
+        stateName = "Run";
+    }
+
+    protected override void onEnter(Entity entity) { }
+
+    protected override void onUpdate(Entity entity)
+    {
+        Meerkat meerkat = entity as Meerkat;
+        if (meerkat == null) return;
+
+        // direction pointing from the threat to the meerkat = "away"
+        Vector3 away = entity.transform.position - meerkat.threatPosition;
+        away.z = 0;
+        entity.velocityVector = away.normalized * speed;
+    }
+
+    protected override void onExit(Entity entity)
+    {
+        entity.velocityVector = Vector3.zero;
     }
 }

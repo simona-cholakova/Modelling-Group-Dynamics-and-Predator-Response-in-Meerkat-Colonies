@@ -35,20 +35,20 @@ public class StateMachine
         if (next == null)
         {
             // if none found do OnUpdate
-            current.state.OnUpdate(entity);
+            current.OnUpdate(entity);
         }
         else {
             // else do OnExit(), transition then OnEnter for new state
-            current.state.OnExit(entity);
+            current.OnExit(entity);
             current = next;
             next = null;
-            current.state.OnEnter(entity);
+            current.OnEnter(entity);
         }
     }
     // todo - delete this waaay later at the end
     public void PrintStateName(String extra = "")
     {
-        Debug.Log(extra + current.state.name);
+        Debug.Log(extra + current.stateName);
     }
 
     public void Reset(Entity entity)
@@ -58,8 +58,8 @@ public class StateMachine
         // todo - if issues arise due to runtime animations, use lock(){}
 
 
-        current.state.OnExit(entity);
+        current.OnExit(entity);
         current = initial;
-        current.state.OnEnter(entity);
+        current.OnEnter(entity);
     }
 }

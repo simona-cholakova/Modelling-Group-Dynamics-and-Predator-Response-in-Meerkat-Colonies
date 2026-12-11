@@ -24,10 +24,8 @@ MonoBehaviour:
     - {fileID: 11400000, guid: c6fc91c38f77059428c048ab0c9008a6, type: 2}
     - {fileID: 11400000, guid: 0708223451ea1e749a03af52ec4cedda, type: 2}
   _energyDecay: 1
-  closeLimit: 2
-  farLimit: 10
-  repulsiveForce: 10
-  attractiveForce: 10
-  exploringForce: 2
-  maxTurn: 5
+  closeLimit: 4
+  farLimit: 20
+  maxTurn: 0.35
   digCooldown: 3
+  wanderJitter: 0.5
